@@ -18,10 +18,26 @@ un commit ou un message. `config.json` ne contient que l'identifiant de clé (pu
 2. Écrire `reports/AAAA-MM-JJ.md` : capital, positions, ordres passés, sorties et leur raison.
 3. Relire `LESSONS.md` et les trades clôturés. Ajouter une entrée datée dans `LESSONS.md` :
    ce qui a marché, ce qui a raté, et pourquoi (signal faux, stop trop serré, marché baissier...).
-4. Le vendredi seulement, lancer `python3 robust.py`. Une modification de stratégie n'est
-   adoptée que si elle est meilleure sur LES DEUX périodes, et pas seulement sur une.
-   Noter la décision et les chiffres dans `LESSONS.md`.
-5. Commit et push sur `main` (message : `run AAAA-MM-JJ`).
+4. S'informer : contexte de marché du jour (indices, taux, actualité qui touche les positions
+   et les candidats ; skills `trader-news`, `trader-scanner`, `finance-expert` si présents,
+   sinon recherche web). Résumer en 5 lignes max dans le rapport. L'actualité ne déclenche
+   jamais seule un trade : elle peut seulement exclure un titre (résultats dans 2 jours,
+   faillite, OPA...) via `blacklist`, avec la raison écrite dans le rapport.
+5. Améliorer le bot, UNE amélioration par jour, prise en haut de `IDEAS.md` (ou une idée née
+   des leçons du jour, ajoutée à `IDEAS.md` d'abord) :
+   a. Coder l'idée derrière un paramètre de `config.json` (désactivée par défaut).
+   b. La tester avec `robust.py` (10 ans, deux périodes) contre la version actuelle.
+   c. Adopter seulement si elle améliore le profit factor ET le gain moyen sur LES DEUX
+      périodes sans réduire le nombre de trades de plus de moitié. Sinon la rejeter.
+   d. Dans tous les cas : déplacer l'idée dans la section « Testées » de `IDEAS.md` avec les
+      chiffres avant/après et la décision. Une idée rejetée n'est pas retestée telle quelle.
+   Les améliorations de robustesse du code (bug, erreur réseau, donnée manquante) sont
+   adoptées dès qu'elles sont vérifiées.
+6. Le vendredi : relancer `python3 robust.py` sur la config en place et comparer à la semaine
+   précédente ; comparer aussi le résultat réel du compte au résultat attendu du test.
+7. Rapport du jour `reports/AAAA-MM-JJ.md`, section « Amélioration du jour » obligatoire :
+   ce qui a été testé, les chiffres, adopté ou rejeté et pourquoi.
+8. Commit et push sur `main` (message : `run AAAA-MM-JJ : <amélioration du jour>`).
 
 ## Garde-fous (ne jamais assouplir sans accord écrit de l'utilisateur)
 - `risk_pct` <= 0.005 (0,5 % du capital risqué par trade), `max_positions` <= 5,
