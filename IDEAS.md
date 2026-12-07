@@ -1,20 +1,31 @@
 # Idées d'amélioration
 
-Une idée par jour, prise en haut de la liste « À tester ». Voir la procédure dans `CLAUDE.md`.
+Pistes à étudier, par priorité. Procédure dans `CLAUDE.md` (pas d'obligation de changer chaque jour).
+Variantes testées au total à ce jour : 4 stratégies x 3 univers (2026-12-07).
 
-## À tester (par ordre de priorité)
-1. **Frais et glissement dans le backtest** : retirer 0,05 % par aller-retour, pour des chiffres
-   honnêtes. À faire en premier, car toutes les comparaisons suivantes en dépendent.
-2. **Filtre de régime** : pas de nouvel achat si SPY est sous sa moyenne 200 jours.
-3. **Univers élargi** : les ~100 plus grosses capitalisations américaines au lieu de 30 titres,
-   pour plus d'occasions (attention au biais des gagnants d'aujourd'hui).
-4. **Entrée échelonnée** : seconde tranche si RSI(2) < 5 et que la position baisse encore.
-5. **Sortie** : sortie au-dessus de la moyenne 3 jours au lieu de 5, ou au premier jour de hausse.
-6. **Corrélation** : pas plus de 2 positions très liées (par exemple 3 ETF sectoriels proches).
-7. **Deuxième stratégie peu corrélée** : suivi de tendance (cassure du plus haut 50 jours, stop
-   suiveur), sur une part séparée du capital, pour gagner aussi quand les replis ne rebondissent pas.
-8. **Jours de résultats** : exclure un titre qui publie ses résultats dans les 2 jours.
-9. **Heure du passage** : comparer une entrée à la clôture et à l'ouverture suivante.
+## À étudier
+1. **Plus de positions** : avec le suivi de tendance, 5 positions laissent beaucoup de cash.
+   Étudier 8–10 positions à risque total égal (0,3 % par trade) — nécessite l'accord de
+   l'utilisateur seulement si cela dépasse les garde-fous.
+2. **Univers sans biais** : tester le suivi de tendance sur une liste d'actions figée à une date
+   passée (par exemple les 60 plus grosses de 2016), pour mesurer l'avantage réel.
+3. **ETF d'autres marchés en tendance** : échec sur B et C ; étudier une fenêtre plus longue
+   (100 ou 200 jours) ou un classement par force relative entre marchés (rotation mensuelle).
+4. **Marché baissier** : que faire quand SPY < SMA200 ? Obligations, or, ou vente à découvert,
+   à étudier sur les trois périodes.
+5. **Réglages du suivi de tendance** : fenêtre de cassure 20/50/100, stop suiveur 2,5/3/4 ATR.
+   Choisir sur A+B, confirmer sur C.
+6. **Jours de résultats** : exclure un titre qui publie dans les 2 jours.
+7. **Crypto** (BTC, ETH chez Alpaca) : tendance sur données quotidiennes, mêmes limites.
 
-## Testées
-_(aucune pour l'instant)_
+## Étudiées
+- 2026-12-07 — **Frais dans les tests** : ajoutés (5 pb par côté). Ils effacent presque tout
+  l'avantage du RSI(2). Adopté.
+- 2026-12-07 — **RSI(2) vs suivi de tendance**, avec et sans filtre de régime, sur ETF, actions et
+  les deux (`research.py`). R moyen par trade, actions, A/B/C : tendance +0,29/+0,17/+0,16,
+  RSI(2) −0,01/+0,04/+0,02. Sur les 20 actions perdantes : tendance +0,05/+0,12/−0,02,
+  RSI(2) −0,03/+0,01/−0,02. Sur ETF : aucune des deux n'est stable. **Tendance adoptée sur
+  60 actions.**
+- 2026-12-07 — **Filtre de régime (SPY > SMA200)** : effet faible sur A et B, meilleur sur C
+  (+0,17 contre +0,16) et réduit le risque en marché baissier. Adopté.
+- 2026-12-07 — **Univers élargi** de 30 à 60 actions + 40 ETF étudiés. Actions retenues.

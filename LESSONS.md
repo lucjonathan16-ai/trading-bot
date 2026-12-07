@@ -10,3 +10,14 @@
 - Premier trade : XLY, 89 parts à 117,41 $, stop 111,87 $ (risque 496 $).
 - Incident : deux 401 d'Alpaca pendant l'installation, dus à des clés régénérées. Leçon : une seule
   paire de clés valide, l'identifiant dans `config.json`, la clé secrète dans le proxy.
+
+## 2026-12-07 (soir) — changement de stratégie
+- Erreur corrigée : le premier test ignorait les frais. Avec 5 pb par côté, le RSI(2) ne gagne
+  presque plus rien (R moyen ~0 à +0,04). Le profit factor de 1,34–1,41 annoncé était trompeur.
+- Suivi de tendance adopté (cassure du plus haut 50 jours, stop 2 ATR puis stop suiveur 3 ATR,
+  filtre SPY > SMA200), sur 60 actions. Il gagne sur les trois périodes, y compris la période C
+  gardée de côté, et reste positif sur les 20 actions perdantes.
+- Limite : une partie du résultat vient encore du biais des gagnants d'aujourd'hui ; sur ETF,
+  le suivi de tendance n'est pas stable. Attendre un résultat réel plus faible que le test.
+- Premier passage avec la nouvelle stratégie : aucun achat, SPY (719,88) sous sa SMA200 (734,80).
+  XLY reste géré par l'ancienne règle RSI(2).

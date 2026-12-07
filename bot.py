@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
 """Bot de paper trading Alpaca.
 
-Strategie : achat sur repli dans une tendance haussiere (RSI(2), Connors).
-  - Univers : grandes capitalisations et ETF tres liquides.
-  - Entree  : cours > moyenne 200 jours ET RSI(2) < seuil.
-  - Sortie  : cours > moyenne 5 jours, OU stop de protection (k x ATR14),
-              OU duree max en jours.
-  - Taille  : risque fixe en % du capital par trade, plafond par position.
+Strategie en place : suivi de tendance (adoptee le 2026-12-07, voir LESSONS.md).
+  - Univers : 60 grandes actions americaines (config.json).
+  - Filtre  : aucun achat si SPY est sous sa moyenne 200 jours.
+  - Entree  : cours au-dessus du plus haut de cloture des 50 derniers jours et de la SMA200.
+              Classement des candidats par force sur 6 mois.
+  - Stop    : 2 x ATR14 a l'entree, puis stop suiveur = plus haut cloture - 3 x ATR14,
+              remonte chaque jour chez Alpaca (jamais baisse).
+  - Taille  : 0,5 % du capital risque par trade, 15 % max par position, 5 positions max.
+Les positions ouvertes avec l'ancienne strategie RSI(2) (client_order_id "rsi2-")
+gardent leur sortie d'origine.
 
 Commandes :
-  python3 bot.py backtest   # teste la strategie sur l'historique
-  python3 bot.py run        # un passage : gere les sorties puis les entrees
-  python3 bot.py review     # bilan des trades
+  python3 bot.py run        # un passage : stops, sorties, puis entrees
+  python3 bot.py review     # bilan
+  python3 research.py       # comparaison des strategies, frais compris
 
 La cle secrete Alpaca n'est jamais dans ce fichier : le proxy du cloud
 l'ajoute a chaque requete. Seul l'identifiant de cle (non secret) est ici.
@@ -142,6 +146,65 @@ def held_days(symbol):
 
 
 # ---------- Passage en direct ----------
+def last_buy(symbol):
+    """Dernier achat execute sur ce symbole chez Alpaca (ordre parent)."""
+    orders = alpaca("GET", "/orders", params={"status": "closed", "symbols": symbol,
+                                              "side": "buy", "limit": 20})
+    filled = [o for o in orders if o.get("filled_at")]
+    return max(filled, key=lambda o: o["filled_at"]) if filled else None
+
+
+def open_stop(symbol):
+    for o in alpaca("GET", "/orders", params={"status": "open", "symbols": symbol}):
+        if o["side"] == "sell" and o["type"] in ("stop", "stop_limit"):
+            return o
+    return None
+
+
+def close_position(s, pos, price, reason):
+    for o in alpaca("GET", "/orders", params={"status": "open", "symbols": s}):
+        if o["side"] == "sell":
+            alpaca("DELETE", f"/orders/{o['id']}")
+    time.sleep(1)
+    alpaca("DELETE", f"/positions/{s}")
+    log({"type": "exit", "symbol": s, "price": price, "reason": reason,
+         "entry": float(pos["avg_entry_price"]), "qty": pos["qty"],
+         "pl": float(pos["unrealized_pl"]), "pl_pct": float(pos["unrealized_plpc"])})
+
+
+def manage_exit(s, pos, p):
+    buy = last_buy(s)
+    cid = (buy or {}).get("client_order_id", "")
+    df = bars(s, "2y")
+    price = df.attrs["last_price"] or df.close.iloc[-1]
+    df.loc[df.index[-1], "close"] = price
+    df = indicators(df)
+    r = df.iloc[-1]
+    if cid.startswith("rsi2-"):  # ancienne strategie : sortie au-dessus de la SMA5
+        if price > r.sma5:
+            close_position(s, pos, price, f"RSI2 : cours {price:.2f} > SMA5 {r.sma5:.2f}")
+        elif held_days(s) >= 10:
+            close_position(s, pos, price, "RSI2 : duree max 10 jours")
+        return
+    # suivi de tendance : stop suiveur = plus haut cloture depuis l'entree - trail x ATR
+    since = pd.Timestamp(buy["filled_at"][:10]) if buy else df.index[-1]
+    hi = df.loc[df.index >= since, "close"].max()
+    trail = round(hi - p["trail_atr"] * r.atr, 2)
+    stop_order = open_stop(s)
+    cur = float(stop_order["stop_price"]) if stop_order else 0.0
+    if price <= max(trail, cur):
+        close_position(s, pos, price, f"Tendance : cours {price:.2f} <= stop {max(trail, cur):.2f}")
+        return
+    if stop_order and trail > cur:
+        alpaca("PATCH", f"/orders/{stop_order['id']}", json={"stop_price": str(trail)})
+        log({"type": "trail", "symbol": s, "old_stop": cur, "new_stop": trail, "high": round(hi, 2)})
+    elif not stop_order:  # securite : toute position doit avoir un stop
+        alpaca("POST", "/orders", json={"symbol": s, "qty": pos["qty"], "side": "sell",
+                                        "type": "stop", "stop_price": str(trail),
+                                        "time_in_force": "gtc"})
+        log({"type": "stop_restored", "symbol": s, "stop": trail})
+
+
 def run(p):
     clock = alpaca("GET", "/clock")
     if not clock["is_open"]:
@@ -151,37 +214,31 @@ def run(p):
     equity = float(acct["equity"])
     cash = float(acct["cash"])
     positions = {x["symbol"]: x for x in alpaca("GET", "/positions")}
-    open_orders = alpaca("GET", "/orders", params={"status": "open", "limit": 500, "nested": "true"})
+    open_orders = alpaca("GET", "/orders", params={"status": "open", "limit": 500})
     pending = {o["symbol"] for o in open_orders if o["side"] == "buy"}
     print(f"Capital {equity:.2f}  cash {cash:.2f}  positions {list(positions)}")
 
-    # 1) Sorties
+    # 1) Sorties et stops suiveurs
     for s, pos in positions.items():
-        df = indicators(bars(s, "1y"))
-        price = df.attrs["last_price"] or df.close.iloc[-1]
-        sma5 = df.sma5.iloc[-1]
-        n = held_days(s)
-        reason = None
-        if price > sma5:
-            reason = f"cours {price:.2f} > SMA5 {sma5:.2f}"
-        elif n >= p["max_days"]:
-            reason = f"duree max {n} jours"
-        if reason:
-            for o in alpaca("GET", "/orders", params={"status": "open", "symbols": s}):
-                if o["side"] == "sell":
-                    alpaca("DELETE", f"/orders/{o['id']}")
-            time.sleep(1)
-            alpaca("DELETE", f"/positions/{s}")
-            log({"type": "exit", "symbol": s, "price": price, "reason": reason,
-                 "entry": float(pos["avg_entry_price"]), "qty": pos["qty"],
-                 "pl": float(pos["unrealized_pl"]), "pl_pct": float(pos["unrealized_plpc"])})
+        try:
+            manage_exit(s, pos, p)
+        except Exception as e:
+            print("erreur sortie", s, e)
+            log({"type": "error", "symbol": s, "where": "exit", "msg": str(e)[:300]})
+    positions = {x["symbol"]: x for x in alpaca("GET", "/positions")}
 
     # 2) Entrees
     if equity < p.get("min_equity", 90000):
         print(f"Capital {equity:.2f} sous le plancher : aucune nouvelle entree")
         log({"type": "halt", "equity": equity})
         return
-    slots =p["max_positions"] - len(positions) - len(pending)
+    if p.get("regime_filter", True):
+        spy = indicators(bars("SPY", "2y"))
+        spy_px = spy.attrs["last_price"] or spy.close.iloc[-1]
+        if spy_px < spy.sma200.iloc[-1]:
+            print(f"Filtre de marche : SPY {spy_px:.2f} < SMA200 {spy.sma200.iloc[-1]:.2f}, pas d'achat")
+            return
+    slots = p["max_positions"] - len(positions) - len(pending)
     if slots <= 0:
         print("Nombre max de positions atteint")
         return
@@ -195,15 +252,17 @@ def run(p):
             print("skip", s, e)
             continue
         price = df.attrs["last_price"] or df.close.iloc[-1]
-        # la barre du jour est partielle : on la cale sur le dernier prix
+        prior_hi = df.close.iloc[-(p["breakout_days"] + 1):-1].max()  # plus haut hors jour courant
         df.loc[df.index[-1], "close"] = price
-        r = indicators(df).iloc[-1]
-        if price > r.sma200 and r.rsi2 < p["rsi_entry"]:
-            candidates.append((r.rsi2, s, price, r.atr, r.sma200))
+        df = indicators(df)
+        r = df.iloc[-1]
+        if price > prior_hi and price > r.sma200 and len(df) > 130:
+            mom = price / df.close.iloc[-127] - 1  # force sur 6 mois pour classer
+            candidates.append((-mom, s, price, r.atr, prior_hi))
     candidates.sort()
-    print("Candidats:", [(c[1], round(c[0], 1)) for c in candidates])
+    print("Candidats:", [(c[1], f"{-100*c[0]:.0f}%") for c in candidates])
 
-    for rsi, s, price, atr, sma200 in candidates[:slots]:
+    for negmom, s, price, atr, prior_hi in candidates[:slots]:
         stop = round(price - p["atr_stop"] * atr, 2)
         risk_per_share = price - stop
         qty = int(min(equity * p["risk_pct"] / risk_per_share,
@@ -212,14 +271,15 @@ def run(p):
         if qty < 1:
             continue
         order = {"symbol": s, "qty": str(qty), "side": "buy", "type": "market",
-                 "time_in_force": "gtc", "order_class": "oto",
+                 "time_in_force": "day", "order_class": "oto",
                  "stop_loss": {"stop_price": str(stop)},
-                 "client_order_id": f"rsi2-{s}-{int(time.time())}"}
+                 "client_order_id": f"trend-{s}-{int(time.time())}"}
         o = alpaca("POST", "/orders", json=order)
         cash -= qty * price
-        log({"type": "entry", "symbol": s, "qty": qty, "price": price, "stop": stop,
-             "rsi2": round(rsi, 1), "sma200": round(sma200, 2), "atr": round(atr, 2),
-             "risk_usd": round(qty * risk_per_share, 2), "order_id": o.get("id")})
+        log({"type": "entry", "strategy": "trend", "symbol": s, "qty": qty, "price": price,
+             "stop": stop, "breakout_of": round(prior_hi, 2), "mom6m_pct": round(-100 * negmom, 1),
+             "atr": round(atr, 2), "risk_usd": round(qty * risk_per_share, 2),
+             "order_id": o.get("id")})
 
 
 # ---------- Bilan ----------

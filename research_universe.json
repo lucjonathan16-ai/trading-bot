@@ -1,0 +1,13 @@
+{
+  "etfs": ["SPY", "QQQ", "IWM", "DIA", "MDY",
+           "XLK", "XLF", "XLE", "XLV", "XLI", "XLY", "XLP", "XLU", "XLB", "XLRE", "XLC", "SMH", "XBI",
+           "EFA", "EEM", "EWJ", "EWG", "EWU", "EWZ", "FXI", "INDA", "EWT", "EWY", "EWC", "EWA",
+           "TLT", "IEF", "LQD", "HYG", "TIP",
+           "GLD", "SLV", "USO", "DBC", "VNQ"],
+  "stocks": ["AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "AVGO", "TSLA", "BRK-B", "JPM",
+             "V", "MA", "UNH", "HD", "COST", "LLY", "XOM", "WMT", "PG", "KO",
+             "PEP", "MRK", "ABBV", "JNJ", "CVX", "BAC", "WFC", "GS", "MS", "C",
+             "ORCL", "CRM", "ADBE", "AMD", "INTC", "CSCO", "QCOM", "TXN", "IBM", "NFLX",
+             "DIS", "MCD", "NKE", "SBUX", "LOW", "TGT", "CAT", "DE", "HON", "GE",
+             "UPS", "BA", "LMT", "RTX", "PFE", "TMO", "ABT", "AMGN", "CVS", "T"]
+}
