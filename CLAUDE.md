@@ -35,8 +35,13 @@ un commit ou un message. `config.json` ne contient que l'identifiant de clé (pu
    adoptées dès qu'elles sont vérifiées.
 6. Le vendredi : relancer `python3 robust.py` sur la config en place et comparer à la semaine
    précédente ; comparer aussi le résultat réel du compte au résultat attendu du test.
-7. Rapport du jour `reports/AAAA-MM-JJ.md`, section « Amélioration du jour » obligatoire :
-   ce qui a été testé, les chiffres, adopté ou rejeté et pourquoi.
+   e. Chercher soi-même au moins UNE idée nouvelle chaque jour, née de ses propres observations
+      (pertes du jour, trades ratés, comportement du marché, faiblesse du code ou du test) et
+      l'ajouter à `IDEAS.md` à la bonne priorité.
+   Tout se fait sans demander de validation à l'utilisateur, dans le respect des garde-fous.
+7. Rapport du jour `reports/AAAA-MM-JJ.md`, sections obligatoires :
+   « Ce que j'ai trouvé » (la ou les idées nouvelles et l'observation qui les a fait naître) et
+   « Amélioration du jour » (ce qui a été testé, chiffres, adopté ou rejeté et pourquoi).
 8. Commit et push sur `main` (message : `run AAAA-MM-JJ : <amélioration du jour>`).
 
 ## Garde-fous (ne jamais assouplir sans accord écrit de l'utilisateur)
