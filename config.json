@@ -1,0 +1,15 @@
+{
+  "key_id": "PK4CYDP4DVG4VF6D2AODPF2U6A",
+  "strategy": {
+    "universe": ["SPY", "QQQ", "IWM", "DIA", "XLK", "XLF", "XLE", "XLV", "XLI", "XLY", "XLP", "XLU",
+                 "AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "AVGO", "JPM", "V", "MA",
+                 "UNH", "HD", "COST", "LLY", "XOM", "WMT", "PG", "KO"],
+    "rsi_entry": 10,
+    "atr_stop": 2.0,
+    "max_days": 10,
+    "risk_pct": 0.005,
+    "max_pos_pct": 0.15,
+    "max_positions": 5,
+    "blacklist": []
+  }
+}
