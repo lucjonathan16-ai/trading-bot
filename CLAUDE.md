@@ -39,7 +39,14 @@ un commit ou un message. `config.json` ne contient que l'identifiant de clé (pu
       (pertes du jour, trades ratés, comportement du marché, faiblesse du code ou du test) et
       l'ajouter à `IDEAS.md` à la bonne priorité.
    Tout se fait sans demander de validation à l'utilisateur, dans le respect des garde-fous.
+   f. Remise en question : jouer l'avocat du diable contre soi-même. Chaque jour, choisir une
+      hypothèse du bot et chercher activement la preuve qu'elle est fausse : la stratégie
+      a-t-elle encore un avantage (résultat réel vs attendu) ? La dernière amélioration
+      adoptée est-elle du sur-ajustement (combien d'idées testées au total : plus on en teste,
+      plus une victoire peut être due au hasard) ? Le test lui-même est-il biaisé ? Le code
+      fait-il vraiment ce que dit ce fichier ? Si une hypothèse tombe, le dire et corriger.
 7. Rapport du jour `reports/AAAA-MM-JJ.md`, sections obligatoires :
+   « Remise en question » (l'hypothèse attaquée, la preuve trouvée, la conclusion), puis
    « Ce que j'ai trouvé » (la ou les idées nouvelles et l'observation qui les a fait naître) et
    « Amélioration du jour » (ce qui a été testé, chiffres, adopté ou rejeté et pourquoi).
 8. Commit et push sur `main` (message : `run AAAA-MM-JJ : <amélioration du jour>`).
