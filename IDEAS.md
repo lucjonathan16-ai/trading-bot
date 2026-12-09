@@ -1,13 +1,18 @@
 # Idées d'amélioration
 
 Pistes à étudier, par priorité. Procédure dans `CLAUDE.md` (pas d'obligation de changer chaque jour).
-Variantes testées au total à ce jour : 33 (12 le 2026-12-07, 21 le 2026-12-08).
-**Règle depuis le 2026-12-08 : toute étude se juge avec `portfolio.py` (ce que le bot exécute).**
+Variantes testées au total à ce jour : 51 (12 le 2026-12-07, 21 le 2026-12-08, 18 le 2026-12-09).
+**Règle depuis le 2026-12-08 : toute étude se juge avec `portfolio.py` (ce que le bot exécute),
+en `entry="close"` depuis le 2026-12-09 (achat vers la clôture, comme le bot).**
 
 ## À étudier
-0. **Pourquoi C échoue au niveau portefeuille** : détailler les trades 2025–2026 (concentration sur
-   quelques titres IA ? sorties sur la baisse de novembre ?) avant toute nouvelle variante.
-   Piste neutre : diversifier par secteur (max 2 positions par secteur), choisie sur A+B.
+0. **Priorité : battre une référence simple.** Avec le test fidèle, le suivi de tendance fait
+   ≈ +3 %/an sur A+B. Comparer à des références sans réglage, mêmes limites de risque : SPY tenu
+   quand SPY > SMA200 (stop compris), rotation mensuelle sur 3–5 ETF les plus forts. Si une référence
+   fait mieux sur A+B et se confirme sur C, elle remplace la stratégie.
+0b. **Filtre anti-marché haché** : les pertes de C viennent de trimestres sans tendance. Piste :
+   n'entrer que si la largeur du marché (part des 60 titres au-dessus de leur SMA50) dépasse un seuil,
+   choisi sur A+B. Piste neutre : max 2 positions par secteur.
 1. **Plus de positions** : avec le suivi de tendance, 5 positions laissent beaucoup de cash.
    Étudier 8–10 positions à risque total égal (0,3 % par trade) — nécessite l'accord de
    l'utilisateur seulement si cela dépasse les garde-fous.
@@ -21,6 +26,12 @@ Variantes testées au total à ce jour : 33 (12 le 2026-12-07, 21 le 2026-12-08)
 7. **Crypto** (BTC, ETH chez Alpaca) : tendance sur données quotidiennes, mêmes limites.
 
 ## Étudiées
+- 2026-12-09 — **Heure d'achat dans le test** : ouverture J+1 → clôture J (comme le bot). B passe de
+  +4,7 à +1,1 %/an. Correction du test adoptée.
+- 2026-12-09 — **Pourquoi C échoue** : 126 trades sur 49 titres, 33 % de gagnants ; pertes sur
+  2025 T1, 2026 T1, 2026 T3 (marché haché). Pas de concentration IA.
+- 2026-12-09 — **Grille refaite en test fidèle** (18 variantes) : meilleure sur A+B (100 / 2,5 / filtre)
+  → C −1,5 % ; 17/18 perdent sur C. Aucune adoptée.
 - 2026-12-07 — **Frais dans les tests** : ajoutés (5 pb par côté). Ils effacent presque tout
   l'avantage du RSI(2). Adopté.
 - 2026-12-07 — **RSI(2) vs suivi de tendance**, avec et sans filtre de régime, sur ETF, actions et

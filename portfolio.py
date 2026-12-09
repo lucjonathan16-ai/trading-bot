@@ -7,6 +7,11 @@ de risque (15 % max par ligne). Ce script rejoue cela jour par jour, frais compr
 (5 pb par cote), et donne le rendement annuel et la pire baisse par periode A/B/C.
 
   python3 portfolio.py [stocks|etfs]   # grille de reglages : choisir sur A+B, confirmer sur C
+
+2026-12-09 : option entry="close" (achat a la cloture du jour du signal, comme le bot qui
+achete vers 15 h 40) ; c'est la reference pour la grille. entry="open" (ouverture du
+lendemain, ancien test) gardee pour comparaison : elle flattait la periode B. log=[] recoit
+le detail des trades.
 """
 import contextlib
 import io
@@ -38,7 +43,7 @@ def load(symbols):
 
 
 def simulate(data, spy, start, end, breakout=50, k=2.0, trail=3.0, regime=True,
-             risk=0.005, max_pos=5, max_pct=0.15, rank="mom", seed=0):
+             risk=0.005, max_pos=5, max_pct=0.15, rank="mom", seed=0, entry="open", log=None):
     syms = [s for s in data if s != "SPY"]
     close = pd.DataFrame({s: data[s].close for s in syms})
     opn = pd.DataFrame({s: data[s].open for s in syms}).reindex(close.index)
@@ -64,6 +69,9 @@ def simulate(data, spy, start, end, breakout=50, k=2.0, trail=3.0, regime=True,
                 cash += p["q"] * x
                 rs.append((x - p["in"]) / p["r"])
                 ntr += 1
+                if log is not None:
+                    log.append({"sym": s, "in_d": p["d"], "out_d": nd, "R": (x - p["in"]) / p["r"],
+                                "pl": p["q"] * (x - p["in"])})
                 del pos[s]
         # signaux a la cloture d, execution a l'ouverture nd
         eq = cash + sum(p["q"] * close.at[d, s] for s, p in pos.items()
@@ -78,7 +86,9 @@ def simulate(data, spy, start, end, breakout=50, k=2.0, trail=3.0, regime=True,
             else:  # tirage au hasard, pour mesurer l'effet du classement
                 order = cands.sample(frac=1, random_state=rng).index
             for s in order[: max_pos - len(pos)]:
-                e = opn.at[nd, s] * (1 + COST)
+                # "open" : ouverture du lendemain ; "close" : cloture du jour du signal
+                # (le bot reel achete vers 15 h 40, donc proche de la cloture)
+                e = (opn.at[nd, s] if entry == "open" else close.at[d, s]) * (1 + COST)
                 a = atr.at[d, s]
                 if np.isnan(e) or np.isnan(a) or a <= 0:
                     continue
@@ -86,7 +96,20 @@ def simulate(data, spy, start, end, breakout=50, k=2.0, trail=3.0, regime=True,
                 if q < 1:
                     continue
                 cash -= q * e
-                pos[s] = {"q": q, "in": e, "r": k * a, "stop": e - k * a, "hi": close.at[d, s]}
+                pos[s] = {"q": q, "in": e, "r": k * a, "stop": e - k * a, "hi": close.at[d, s], "d": d}
+        if entry == "close":  # entree a la cloture de d : le stop peut deja etre touche en nd
+            for s in [s for s in pos if pos[s]["d"] == d]:
+                p = pos[s]
+                lo, op = low.at[nd, s], opn.at[nd, s]
+                if not np.isnan(lo) and lo <= p["stop"]:
+                    x = min(op, p["stop"]) * (1 - COST)
+                    cash += p["q"] * x
+                    rs.append((x - p["in"]) / p["r"])
+                    ntr += 1
+                    if log is not None:
+                        log.append({"sym": s, "in_d": d, "out_d": nd, "R": (x - p["in"]) / p["r"],
+                                    "pl": p["q"] * (x - p["in"])})
+                    del pos[s]
         # stop suiveur recalcule sur la cloture de nd
         for s, p in pos.items():
             c = close.at[nd, s]
@@ -115,7 +138,7 @@ def main():
     for b, t, rg in itertools.product([20, 50, 100], [2.5, 3.0, 4.0], [True, False]):
         row = {"breakout": b, "trail": t, "regime": rg}
         for name, (a, z) in PERIODS.items():
-            r = simulate(data, spy, pd.Timestamp(a), pd.Timestamp(z), b, 2.0, t, rg)
+            r = simulate(data, spy, pd.Timestamp(a), pd.Timestamp(z), b, 2.0, t, rg, entry="close")
             row.update({f"{name}_an%": r["an%"], f"{name}_dd%": r["dd%"],
                         f"{name}_R": r["R_moy"], f"{name}_inv%": r["investi%"]})
         row["AB_an%"] = round((row["A_an%"] * 5 + row["B_an%"] * 4) / 9, 2)

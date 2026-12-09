@@ -31,3 +31,13 @@
   donc je ne le remplace pas (choisir sur C = sur-ajustement). 16/18 réglages perdent sur C.
 - Décision : risque par trade 0,5 % → 0,25 % tant qu'aucune variante choisie sur A+B ne se confirme sur C
   au niveau du portefeuille. Leçon : toujours tester ce que le bot exécute vraiment.
+
+## 2026-12-09 — l'heure d'achat du test faussait B
+- `portfolio.py` achetait à l'ouverture J+1 ; le bot achète vers 15 h 40 (≈ clôture J). Test corrigé
+  (`entry="close"`). Stratégie en place, A/B/C : +4,5 / **+1,1** / −1,3 %/an (avant : +4,8 / +4,7 / −5,3).
+- L'avantage du suivi de tendance sur A+B devient mince (≈ +3 %/an, SPY ≈ +12–13 %). L'argument
+  d'adoption du 2026-12-07 ne tient plus ; la stratégie reste à 0,25 % de risque faute d'alternative validée.
+- Échec sur C : pertes réparties sur 49 titres, concentrées sur trois trimestres sans tendance
+  (2025 T1, 2026 T1, 2026 T3). Pas un problème de titres IA.
+- Grille refaite (18 variantes) : meilleure sur A+B → C −1,5 % ; 17/18 perdent sur C. Aucun changement.
+- Leçon : reproduire l'heure d'exécution réelle dans le test, pas seulement les règles.
