@@ -21,3 +21,13 @@
   le suivi de tendance n'est pas stable. Attendre un résultat réel plus faible que le test.
 - Premier passage avec la nouvelle stratégie : aucun achat, SPY (719,88) sous sa SMA200 (734,80).
   XLY reste géré par l'ancienne règle RSI(2).
+
+## 2026-12-08 — le test d'hier ne testait pas le bot
+- Bug : entrées tendance en `time_in_force: day` → le stop OTO aurait expiré chaque soir. Remis en `gtc`.
+- `portfolio.py` (simulation à 5 positions, classement momentum, frais) : stratégie en place
+  +4,6 / +4,7 / **−5,1 %/an** sur A/B/C (SPY : +13,3 / +12,3 / +11,8). R moyen sur C −0,18 contre +0,16
+  dans `research.py` (qui prend tous les signaux). La confirmation sur C d'hier ne vaut pas pour le bot réel.
+- Sur C, le classement momentum fait pire que 10 tirages au hasard ; mais il reste le meilleur sur A+B,
+  donc je ne le remplace pas (choisir sur C = sur-ajustement). 16/18 réglages perdent sur C.
+- Décision : risque par trade 0,5 % → 0,25 % tant qu'aucune variante choisie sur A+B ne se confirme sur C
+  au niveau du portefeuille. Leçon : toujours tester ce que le bot exécute vraiment.

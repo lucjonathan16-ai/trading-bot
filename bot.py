@@ -8,7 +8,7 @@ Strategie en place : suivi de tendance (adoptee le 2026-12-07, voir LESSONS.md).
               Classement des candidats par force sur 6 mois.
   - Stop    : 2 x ATR14 a l'entree, puis stop suiveur = plus haut cloture - 3 x ATR14,
               remonte chaque jour chez Alpaca (jamais baisse).
-  - Taille  : 0,5 % du capital risque par trade, 15 % max par position, 5 positions max.
+  - Taille  : 0,25 % du capital risque par trade (config.json, reduit le 2026-12-08), 15 % max par position, 5 positions max.
 Les positions ouvertes avec l'ancienne strategie RSI(2) (client_order_id "rsi2-")
 gardent leur sortie d'origine.
 
@@ -271,7 +271,7 @@ def run(p):
         if qty < 1:
             continue
         order = {"symbol": s, "qty": str(qty), "side": "buy", "type": "market",
-                 "time_in_force": "day", "order_class": "oto",
+                 "time_in_force": "gtc", "order_class": "oto",
                  "stop_loss": {"stop_price": str(stop)},
                  "client_order_id": f"trend-{s}-{int(time.time())}"}
         o = alpaca("POST", "/orders", json=order)

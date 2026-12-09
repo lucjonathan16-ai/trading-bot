@@ -13,6 +13,8 @@ validation, dans le respect des garde-fous ci-dessous. Il rend compte chaque jou
 - `research.py` + `research_universe.json` : comparaison de stratégies, frais compris
   (5 pb par côté), sur ETF (sans biais du survivant) et actions, en trois périodes :
   A 2016–2020, B 2021–2024, C 2025–2026
+- `portfolio.py` : simulation au niveau du portefeuille (5 positions, classement, taille,
+  frais) — c'est le test de référence pour juger une stratégie
 - `robust.py` : ancien test de la stratégie RSI(2), gardé pour mémoire
 - `journal.jsonl` : une ligne JSON par entrée, sortie, stop remonté, erreur
 - `LESSONS.md` : bilans, erreurs constatées, décisions et leurs chiffres

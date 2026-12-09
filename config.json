@@ -68,7 +68,7 @@
     "atr_stop": 2.0,
     "trail_atr": 3.0,
     "regime_filter": true,
-    "risk_pct": 0.005,
+    "risk_pct": 0.0025,
     "max_pos_pct": 0.15,
     "max_positions": 5,
     "min_equity": 90000,
