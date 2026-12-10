@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
 """Bot de paper trading Alpaca.
 
-Strategie en place : suivi de tendance (adoptee le 2026-12-07, voir LESSONS.md).
+Strategie en place depuis le 2026-12-10 : ROTATION MENSUELLE (fonction rotation()).
+  - Dernier jour de bourse du mois : les 5 actions de l'univers les plus fortes sur 6 mois,
+    au-dessus de leur SMA200. Celles qui sortent du classement sont vendues. Pas de filtre SPY.
+  - Stop 2 x ATR14 a l'entree, puis stop suiveur 3 x ATR14 chaque jour ; risque 0,25 %, 15 % max.
+
+Ancienne strategie (2026-12-07 au 2026-12-09) : suivi de tendance, gardee dans le code (name "trend").
   - Univers : 60 grandes actions americaines (config.json).
   - Filtre  : aucun achat si SPY est sous sa moyenne 200 jours.
   - Entree  : cours au-dessus du plus haut de cloture des 50 derniers jours et de la SMA200.
@@ -232,6 +237,9 @@ def run(p):
         print(f"Capital {equity:.2f} sous le plancher : aucune nouvelle entree")
         log({"type": "halt", "equity": equity})
         return
+    if p.get("name") == "rotation":
+        rotation(p, equity, cash, positions, pending)
+        return
     if p.get("regime_filter", True):
         spy = indicators(bars("SPY", "2y"))
         spy_px = spy.attrs["last_price"] or spy.close.iloc[-1]
@@ -280,6 +288,80 @@ def run(p):
              "stop": stop, "breakout_of": round(prior_hi, 2), "mom6m_pct": round(-100 * negmom, 1),
              "atr": round(atr, 2), "risk_usd": round(qty * risk_per_share, 2),
              "order_id": o.get("id")})
+
+
+def last_trading_day_of_month():
+    """Vrai si aujourd'hui est le dernier jour de bourse du mois (calendrier Alpaca)."""
+    today = datetime.now(timezone.utc).date()
+    end = (pd.Timestamp(today) + pd.Timedelta(days=10)).date().isoformat()
+    cal = alpaca("GET", "/calendar", params={"start": today.isoformat(), "end": end})
+    days = [c["date"] for c in cal]
+    if not days or days[0] != today.isoformat():
+        return False
+    return len(days) < 2 or days[1][:7] != days[0][:7]
+
+
+def rotation(p, equity, cash, positions, pending):
+    """Rotation mensuelle (adoptee le 2026-12-10, voir LESSONS.md).
+
+    Le dernier jour de bourse du mois : classement des actions de l'univers au-dessus de leur
+    SMA200 par force sur 6 mois ; on garde les `top` premieres. Les positions "rot-" sorties du
+    classement sont vendues ; les nouvelles sont achetees avec un stop OTO a 2 ATR, puis le stop
+    suiveur a 3 ATR s'applique chaque jour (manage_exit). Pas de filtre SPY (etude du 2026-12-10).
+    """
+    if not last_trading_day_of_month():
+        print("Rotation : pas le dernier jour de bourse du mois, aucune entree")
+        return
+    ranked = []
+    for s in p["universe"]:
+        if s in p.get("blacklist", []):
+            continue
+        try:
+            df = bars(s, "2y")
+        except Exception as e:
+            print("skip", s, e)
+            continue
+        price = df.attrs["last_price"] or df.close.iloc[-1]
+        df.loc[df.index[-1], "close"] = price
+        df = indicators(df)
+        r = df.iloc[-1]
+        if len(df) > 130 and price > r.sma200:
+            ranked.append((-(price / df.close.iloc[-127] - 1), s, price, r.atr))
+    ranked.sort()
+    want = [c[1] for c in ranked[: p.get("top", 5)]]
+    print("Rotation, classement:", [(c[1], f"{-100*c[0]:.0f}%") for c in ranked[:10]])
+    # 1) vendre les positions de rotation sorties du classement
+    for s, pos in list(positions.items()):
+        cid = (last_buy(s) or {}).get("client_order_id", "")
+        if cid.startswith("rot-") and s not in want:
+            price = float(pos["current_price"])
+            close_position(s, pos, price, f"Rotation : {s} hors des {p.get('top', 5)} premiers")
+            cash += float(pos["qty"]) * price
+            del positions[s]
+    # 2) acheter les nouvelles, dans la limite de max_positions
+    slots = p["max_positions"] - len(positions) - len(pending)
+    for negmom, s, price, atr in ranked[: p.get("top", 5)]:
+        if slots <= 0:
+            break
+        if s in positions or s in pending:
+            continue
+        stop = round(price - p["atr_stop"] * atr, 2)
+        risk_per_share = price - stop
+        qty = int(min(equity * p["risk_pct"] / risk_per_share,
+                      equity * p["max_pos_pct"] / price,
+                      cash * 0.95 / price))
+        if qty < 1:
+            continue
+        order = {"symbol": s, "qty": str(qty), "side": "buy", "type": "market",
+                 "time_in_force": "gtc", "order_class": "oto",
+                 "stop_loss": {"stop_price": str(stop)},
+                 "client_order_id": f"rot-{s}-{int(time.time())}"}
+        o = alpaca("POST", "/orders", json=order)
+        cash -= qty * price
+        slots -= 1
+        log({"type": "entry", "strategy": "rotation", "symbol": s, "qty": qty, "price": price,
+             "stop": stop, "mom6m_pct": round(-100 * negmom, 1), "atr": round(atr, 2),
+             "risk_usd": round(qty * risk_per_share, 2), "order_id": o.get("id")})
 
 
 # ---------- Bilan ----------

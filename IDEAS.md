@@ -1,16 +1,15 @@
 # Idées d'amélioration
 
 Pistes à étudier, par priorité. Procédure dans `CLAUDE.md` (pas d'obligation de changer chaque jour).
-Variantes testées au total à ce jour : 51 (12 le 2026-12-07, 21 le 2026-12-08, 18 le 2026-12-09).
+Variantes testées au total à ce jour : 55 (12 le 2026-12-07, 21 le 2026-12-08, 18 le 2026-12-09, 4 le 2026-12-10).
 **Règle depuis le 2026-12-08 : toute étude se juge avec `portfolio.py` (ce que le bot exécute),
 en `entry="close"` depuis le 2026-12-09 (achat vers la clôture, comme le bot).**
 
 ## À étudier
-0. **Priorité : battre une référence simple.** Avec le test fidèle, le suivi de tendance fait
-   ≈ +3 %/an sur A+B. Comparer à des références sans réglage, mêmes limites de risque : SPY tenu
-   quand SPY > SMA200 (stop compris), rotation mensuelle sur 3–5 ETF les plus forts. Si une référence
-   fait mieux sur A+B et se confirme sur C, elle remplace la stratégie.
-0b. **Filtre anti-marché haché** : les pertes de C viennent de trimestres sans tendance. Piste :
+0. **Rotation : suivre en réel** chaque rééquilibrage (titres, coûts, glissement de prix contre le test).
+   Étudier ensuite : rotation sur actions + ETF ensemble ; fréquence (mensuelle vs bimensuelle) choisie
+   sur A+B seulement ; place occupée par XLY jusqu'à sa sortie.
+0b. **Filtre anti-marché haché** (concernait la tendance, à revoir pour la rotation) : les pertes de C venaient de trimestres sans tendance. Piste :
    n'entrer que si la largeur du marché (part des 60 titres au-dessus de leur SMA50) dépasse un seuil,
    choisi sur A+B. Piste neutre : max 2 positions par secteur.
 1. **Plus de positions** : avec le suivi de tendance, 5 positions laissent beaucoup de cash.
@@ -26,6 +25,9 @@ en `entry="close"` depuis le 2026-12-09 (achat vers la clôture, comme le bot).*
 7. **Crypto** (BTC, ETH chez Alpaca) : tendance sur données quotidiennes, mêmes limites.
 
 ## Étudiées
+- 2026-12-10 — **Rotation mensuelle vs tendance** (4 variantes, `rotation_study.py`) : rotation actions
+  sans filtre +5,1 / +4,6 / +0,0 %/an contre +2,5 / +0,5 / −0,5 ; meilleure aussi sur ETF. **Adoptée.**
+  Le filtre SPY coûte 2,4 points sur B à la rotation, sans gain sur C : retiré.
 - 2026-12-09 — **Heure d'achat dans le test** : ouverture J+1 → clôture J (comme le bot). B passe de
   +4,7 à +1,1 %/an. Correction du test adoptée.
 - 2026-12-09 — **Pourquoi C échoue** : 126 trades sur 49 titres, 33 % de gagnants ; pertes sur

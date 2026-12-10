@@ -1,7 +1,7 @@
 {
   "key_id": "PK4CYDP4DVG4VF6D2AODPF2U6A",
   "strategy": {
-    "name": "trend",
+    "name": "rotation",
     "universe": [
       "AAPL",
       "MSFT",
@@ -67,13 +67,14 @@
     "breakout_days": 50,
     "atr_stop": 2.0,
     "trail_atr": 3.0,
-    "regime_filter": true,
+    "regime_filter": false,
     "risk_pct": 0.0025,
     "max_pos_pct": 0.15,
     "max_positions": 5,
     "min_equity": 90000,
     "blacklist": [],
     "rsi_entry": 10,
-    "max_days": 10
+    "max_days": 10,
+    "top": 5
   }
 }

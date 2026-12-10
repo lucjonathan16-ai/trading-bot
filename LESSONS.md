@@ -41,3 +41,13 @@
   (2025 T1, 2026 T1, 2026 T3). Pas un problème de titres IA.
 - Grille refaite (18 variantes) : meilleure sur A+B → C −1,5 % ; 17/18 perdent sur C. Aucun changement.
 - Leçon : reproduire l'heure d'exécution réelle dans le test, pas seulement les règles.
+
+## 2026-12-10 — changement : rotation mensuelle
+- Référence simple testée (`rotation_study.py`, achat à la clôture, risque 0,25 %) : rotation mensuelle,
+  5 actions les plus fortes sur 6 mois au-dessus de la SMA200, stop 2 ATR puis suiveur 3 ATR.
+- Actions sans filtre : +5,1 / +4,6 / +0,0 %/an (A/B/C) contre +2,5 / +0,5 / −0,5 pour la tendance.
+  Sur ETF aussi meilleure : +2,9 / +1,5 / +3,9 contre +1,5 / +1,4 / −0,3.
+- Adoptée (bot.py `rotation()`, config `name: rotation`, filtre SPY retiré). Rééquilibrage le dernier
+  jour de bourse du mois ; premier le 2026-12-31. Garde-fous inchangés, risque 0,25 %.
+- Limite : C plat (+0,0 %), avantage sur C faible après 55 variantes. C'est la moins mauvaise, pas
+  une preuve d'avantage. Suivre chaque rotation en réel.

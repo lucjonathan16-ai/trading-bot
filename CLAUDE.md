@@ -15,6 +15,7 @@ validation, dans le respect des garde-fous ci-dessous. Il rend compte chaque jou
   A 2016–2020, B 2021–2024, C 2025–2026
 - `portfolio.py` : simulation au niveau du portefeuille (5 positions, classement, taille,
   frais) — c'est le test de référence pour juger une stratégie
+- `rotation_study.py` : étude du 2026-12-10, rotation mensuelle contre tendance (actions et ETF)
 - `robust.py` : ancien test de la stratégie RSI(2), gardé pour mémoire
 - `journal.jsonl` : une ligne JSON par entrée, sortie, stop remonté, erreur
 - `LESSONS.md` : bilans, erreurs constatées, décisions et leurs chiffres
