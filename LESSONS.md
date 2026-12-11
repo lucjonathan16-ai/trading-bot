@@ -51,3 +51,11 @@
   jour de bourse du mois ; premier le 2026-12-31. Garde-fous inchangés, risque 0,25 %.
 - Limite : C plat (+0,0 %), avantage sur C faible après 55 variantes. C'est la moins mauvaise, pas
   une preuve d'avantage. Suivre chaque rotation en réel.
+
+## 2026-12-11 — le jour de rééquilibrage était chanceux
+- Rotation rejouée avec le jour de rééquilibrage décalé de 0 à 10 jours de bourse avant la fin du mois.
+  Fin de mois = meilleur des 7 sur A et B (actions et ETF). Moyenne actions : +3,9 / +1,9 / +0,2 %/an,
+  contre +5,1 / +4,6 / +0,0 annoncés hier ; B varie de −0,2 à +4,6 selon le jour.
+- La rotation reste devant la tendance en moyenne sur A, B et C. Aucun changement ; espérance revue
+  à la baisse (≈ +2 à +4 %/an). Variantes testées : 67.
+- Leçon : tester une règle à date fixe sur plusieurs dates avant de croire au chiffre.

@@ -1,7 +1,7 @@
 # Idées d'amélioration
 
 Pistes à étudier, par priorité. Procédure dans `CLAUDE.md` (pas d'obligation de changer chaque jour).
-Variantes testées au total à ce jour : 55 (12 le 2026-12-07, 21 le 2026-12-08, 18 le 2026-12-09, 4 le 2026-12-10).
+Variantes testées au total à ce jour : 67 (12 le 2026-12-07, 21 le 2026-12-08, 18 le 2026-12-09, 4 le 2026-12-10, 12 le 2026-12-11).
 **Règle depuis le 2026-12-08 : toute étude se juge avec `portfolio.py` (ce que le bot exécute),
 en `entry="close"` depuis le 2026-12-09 (achat vers la clôture, comme le bot).**
 
@@ -9,6 +9,9 @@ en `entry="close"` depuis le 2026-12-09 (achat vers la clôture, comme le bot).*
 0. **Rotation : suivre en réel** chaque rééquilibrage (titres, coûts, glissement de prix contre le test).
    Étudier ensuite : rotation sur actions + ETF ensemble ; fréquence (mensuelle vs bimensuelle) choisie
    sur A+B seulement ; place occupée par XLY jusqu'à sa sortie.
+0a. **Rééquilibrage par tranches** : la rotation dépend fortement du jour choisi (2026-12-11).
+   Étudier 4 tranches hebdomadaires (chaque semaine, un quart du portefeuille), jugé sur la
+   moyenne et la dispersion A+B, puis confirmé sur C.
 0b. **Filtre anti-marché haché** (concernait la tendance, à revoir pour la rotation) : les pertes de C venaient de trimestres sans tendance. Piste :
    n'entrer que si la largeur du marché (part des 60 titres au-dessus de leur SMA50) dépasse un seuil,
    choisi sur A+B. Piste neutre : max 2 positions par secteur.
@@ -25,6 +28,9 @@ en `entry="close"` depuis le 2026-12-09 (achat vers la clôture, comme le bot).*
 7. **Crypto** (BTC, ETH chez Alpaca) : tendance sur données quotidiennes, mêmes limites.
 
 ## Étudiées
+- 2026-12-11 — **Jour de rééquilibrage de la rotation** (12 décalages, actions et ETF) : fin de mois =
+  meilleur jour sur A et B ; moyenne actions +3,9 / +1,9 / +0,2 %/an. Gain attendu revu à la baisse,
+  rotation gardée (toujours devant la tendance en moyenne).
 - 2026-12-10 — **Rotation mensuelle vs tendance** (4 variantes, `rotation_study.py`) : rotation actions
   sans filtre +5,1 / +4,6 / +0,0 %/an contre +2,5 / +0,5 / −0,5 ; meilleure aussi sur ETF. **Adoptée.**
   Le filtre SPY coûte 2,4 points sur B à la rotation, sans gain sur C : retiré.
