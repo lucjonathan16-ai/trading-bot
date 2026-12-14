@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Bot de paper trading Alpaca.
 
-Strategie en place depuis le 2026-12-10 : ROTATION MENSUELLE (fonction rotation()).
-  - Dernier jour de bourse du mois : les 5 actions de l'univers les plus fortes sur 6 mois,
-    au-dessus de leur SMA200. Celles qui sortent du classement sont vendues. Pas de filtre SPY.
+Strategie en place : ROTATION (fonction rotation()), adoptee le 2026-12-10, hebdomadaire
+avec tampon depuis le 2026-12-14.
+  - Dernier jour de bourse de la semaine : classement des actions de l'univers au-dessus de leur
+    SMA200 par force sur 6 mois. Achat des 5 premieres (places libres seulement) ; une position
+    n'est vendue que si elle sort des 10 premieres (keep_top). Pas de filtre SPY.
   - Stop 2 x ATR14 a l'entree, puis stop suiveur 3 x ATR14 chaque jour ; risque 0,25 %, 15 % max.
 
 Ancienne strategie (2026-12-07 au 2026-12-09) : suivi de tendance, gardee dans le code (name "trend").
@@ -290,6 +292,23 @@ def run(p):
              "order_id": o.get("id")})
 
 
+def is_rebalance_day(period="week"):
+    """Vrai si aujourd'hui est le dernier jour de bourse de la semaine ("week") ou du mois
+    ("month"), d'apres le calendrier Alpaca (gere les jours feries)."""
+    today = datetime.now(timezone.utc).date()
+    end = (pd.Timestamp(today) + pd.Timedelta(days=10)).date().isoformat()
+    cal = alpaca("GET", "/calendar", params={"start": today.isoformat(), "end": end})
+    days = [c["date"] for c in cal]
+    if not days or days[0] != today.isoformat():
+        return False
+    if len(days) < 2:
+        return True
+    if period == "month":
+        return days[1][:7] != days[0][:7]
+    week = lambda x: pd.Timestamp(x).isocalendar()[1]
+    return week(days[1]) != week(days[0])
+
+
 def last_trading_day_of_month():
     """Vrai si aujourd'hui est le dernier jour de bourse du mois (calendrier Alpaca)."""
     today = datetime.now(timezone.utc).date()
@@ -302,15 +321,16 @@ def last_trading_day_of_month():
 
 
 def rotation(p, equity, cash, positions, pending):
-    """Rotation mensuelle (adoptee le 2026-12-10, voir LESSONS.md).
+    """Rotation (adoptee le 2026-12-10, hebdomadaire avec tampon depuis le 2026-12-14).
 
-    Le dernier jour de bourse du mois : classement des actions de l'univers au-dessus de leur
-    SMA200 par force sur 6 mois ; on garde les `top` premieres. Les positions "rot-" sorties du
-    classement sont vendues ; les nouvelles sont achetees avec un stop OTO a 2 ATR, puis le stop
+    Le jour de reequilibrage (config "rebalance" : week ou month) : classement des actions de l'univers au-dessus de leur
+    SMA200 par force sur 6 mois ; on achete parmi les `top` premieres. Les positions "rot-" sorties
+    des `keep_top` premieres sont vendues ; les nouvelles sont achetees avec un stop OTO a 2 ATR, puis le stop
     suiveur a 3 ATR s'applique chaque jour (manage_exit). Pas de filtre SPY (etude du 2026-12-10).
     """
-    if not last_trading_day_of_month():
-        print("Rotation : pas le dernier jour de bourse du mois, aucune entree")
+    period = p.get("rebalance", "week")
+    if not is_rebalance_day(period):
+        print(f"Rotation : pas le jour de reequilibrage ({period}), aucune entree")
         return
     ranked = []
     for s in p["universe"]:
@@ -329,13 +349,14 @@ def rotation(p, equity, cash, positions, pending):
             ranked.append((-(price / df.close.iloc[-127] - 1), s, price, r.atr))
     ranked.sort()
     want = [c[1] for c in ranked[: p.get("top", 5)]]
+    keep = [c[1] for c in ranked[: p.get("keep_top", p.get("top", 5))]]  # tampon (2026-12-14)
     print("Rotation, classement:", [(c[1], f"{-100*c[0]:.0f}%") for c in ranked[:10]])
     # 1) vendre les positions de rotation sorties du classement
     for s, pos in list(positions.items()):
         cid = (last_buy(s) or {}).get("client_order_id", "")
-        if cid.startswith("rot-") and s not in want:
+        if cid.startswith("rot-") and s not in keep:
             price = float(pos["current_price"])
-            close_position(s, pos, price, f"Rotation : {s} hors des {p.get('top', 5)} premiers")
+            close_position(s, pos, price, f"Rotation : {s} hors des {len(keep)} premiers")
             cash += float(pos["qty"]) * price
             del positions[s]
     # 2) acheter les nouvelles, dans la limite de max_positions

@@ -75,6 +75,8 @@
     "blacklist": [],
     "rsi_entry": 10,
     "max_days": 10,
-    "top": 5
+    "top": 5,
+    "rebalance": "week",
+    "keep_top": 10
   }
 }

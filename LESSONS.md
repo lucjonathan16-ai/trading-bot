@@ -59,3 +59,12 @@
 - La rotation reste devant la tendance en moyenne sur A, B et C. Aucun changement ; espérance revue
   à la baisse (≈ +2 à +4 %/an). Variantes testées : 67.
 - Leçon : tester une règle à date fixe sur plusieurs dates avant de croire au chiffre.
+
+## 2026-12-14 — rotation hebdomadaire avec tampon
+- Jugé sur la moyenne de tous les jours possibles. Actions A/B/C : mensuel +3,9 / +1,9 / +0,2 ;
+  hebdo top 5 +4,7 / +2,9 / +2,2 ; hebdo achat top 5, vente hors top 10 +4,8 / +3,4 / +1,2 (positif
+  les 5 jours sur C). ETF : hebdo tampon +1,6 / +0,3 / +6,6 contre mensuel +1,2 / +0,3 / +3,0.
+- Adoptée (choix sur A+B ; la variante sans tampon, meilleure sur C, écartée pour ne pas choisir sur C).
+  Rééquilibrage le dernier jour de bourse de la semaine ; premier le 18/12. Variantes testées : 87.
+- Prix : pire baisse +1 à +1,5 point, ~45 % de trades en plus (frais compris).
+- Leçon : le 10, j'avais adopté une forme testée sur un seul jour ; juger toujours sur tous les calendriers.
