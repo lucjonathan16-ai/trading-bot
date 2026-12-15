@@ -18,8 +18,9 @@ en `entry="close"` depuis le 2026-12-09 (achat vers la clôture, comme le bot).*
 1. **Plus de positions** : avec le suivi de tendance, 5 positions laissent beaucoup de cash.
    Étudier 8–10 positions à risque total égal (0,3 % par trade) — nécessite l'accord de
    l'utilisateur seulement si cela dépasse les garde-fous.
-2. **Univers sans biais** : tester le suivi de tendance sur une liste d'actions figée à une date
-   passée (par exemple les 60 plus grosses de 2016), pour mesurer l'avantage réel.
+2. **Exposition** : à 0,25 % de risque et stop 2 ATR, le bot n'est investi qu'à ≈ 40 %. Étudier le
+   rendement de la rotation à exposition égale (même risque total, stop plus large ou plus de lignes)
+   sans dépasser les garde-fous ; comparer à SPY à risque égal.
 3. **ETF d'autres marchés en tendance** : échec sur B et C ; étudier une fenêtre plus longue
    (100 ou 200 jours) ou un classement par force relative entre marchés (rotation mensuelle).
 4. **Marché baissier** : que faire quand SPY < SMA200 ? Obligations, or, ou vente à découvert,
@@ -28,6 +29,8 @@ en `entry="close"` depuis le 2026-12-09 (achat vers la clôture, comme le bot).*
 7. **Crypto** (BTC, ETH chez Alpaca) : tendance sur données quotidiennes, mêmes limites.
 
 ## Étudiées
+- 2026-12-15 — **Univers figé de 2016** (59 titres) : rotation hebdo +1,8 / +2,8 / +1,5 %/an contre
+  +4,8 / +3,4 / +1,2 sur l'univers actuel ; classement des stratégies inchangé. Aucun changement.
 - 2026-12-14 — **Rotation hebdo vs mensuelle, avec/sans tampon** (20 variantes, moyenne sur tous les
   jours) : hebdo achat top 5 / vente hors top 10 +4,8 / +3,4 / +1,2 contre mensuel +3,9 / +1,9 / +0,2 ;
   meilleure aussi sur ETF. **Adoptée.**

@@ -68,3 +68,10 @@
   Rééquilibrage le dernier jour de bourse de la semaine ; premier le 18/12. Variantes testées : 87.
 - Prix : pire baisse +1 à +1,5 point, ~45 % de trades en plus (frais compris).
 - Leçon : le 10, j'avais adopté une forme testée sur un seul jour ; juger toujours sur tous les calendriers.
+
+## 2026-12-15 — univers figé de 2016
+- 59 grandes capitalisations de début 2016 (perdantes comprises ; WBA et quelques disparues manquent).
+  Rotation hebdo tampon : +1,8 / +2,8 / +1,5 %/an (A/B/C) contre +4,8 / +3,4 / +1,2 sur l'univers actuel.
+  Mensuelle +1,3 / +2,4 / +0,1 ; tendance +0,4 / +0,3 / −0,4.
+- Biais des gagnants ≈ 3 points par an sur A. Classement des stratégies inchangé : décisions maintenues.
+- Espérance prudente : ≈ +1,5 à +3 %/an (SPY ≈ +12 %), surtout faute d'exposition (≈ 40 % investi).
