@@ -70,13 +70,25 @@
     "regime_filter": false,
     "risk_pct": 0.0025,
     "max_pos_pct": 0.15,
-    "max_positions": 5,
+    "max_positions": 10,
     "min_equity": 90000,
     "blacklist": [],
     "rsi_entry": 10,
     "max_days": 10,
     "top": 5,
     "rebalance": "week",
-    "keep_top": 10
+    "keep_top": 10,
+    "stock_max_positions": 5,
+    "crypto": {
+      "enabled": true,
+      "assets": {
+        "BTC/USD": "BTC-USD",
+        "ETH/USD": "ETH-USD"
+      },
+      "sma": 50,
+      "atr_stop": 2.0,
+      "trail_atr": 4.0,
+      "limit_buffer": 0.03
+    }
   }
 }

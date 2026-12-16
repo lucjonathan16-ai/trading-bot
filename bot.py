@@ -8,6 +8,10 @@ avec tampon depuis le 2026-12-14.
     n'est vendue que si elle sort des 10 premieres (keep_top). Pas de filtre SPY.
   - Stop 2 x ATR14 a l'entree, puis stop suiveur 3 x ATR14 chaque jour ; risque 0,25 %, 15 % max.
 
+Crypto (depuis le 2026-12-16, fonction crypto()) : BTC/USD et ETH/USD au-dessus de leur SMA50,
+  stop 2 ATR puis suiveur 4 ATR, sortie sous la SMA50 ; meme risque (0,25 %) et plafond (15 %).
+Limites : 10 positions au total (accord ecrit du 2026-12-16), dont 5 actions au plus.
+
 Ancienne strategie (2026-12-07 au 2026-12-09) : suivi de tendance, gardee dans le code (name "trend").
   - Univers : 60 grandes actions americaines (config.json).
   - Filtre  : aucun achat si SPY est sous sa moyenne 200 jours.
@@ -227,6 +231,8 @@ def run(p):
 
     # 1) Sorties et stops suiveurs
     for s, pos in positions.items():
+        if pos.get("asset_class") == "crypto":
+            continue  # gere par crypto()
         try:
             manage_exit(s, pos, p)
         except Exception as e:
@@ -239,6 +245,10 @@ def run(p):
         print(f"Capital {equity:.2f} sous le plancher : aucune nouvelle entree")
         log({"type": "halt", "equity": equity})
         return
+    crypto(p, equity, cash, len(positions) + len(pending))
+    acct = alpaca("GET", "/account")
+    cash = float(acct["cash"])
+    positions = {x["symbol"]: x for x in alpaca("GET", "/positions")}
     if p.get("name") == "rotation":
         rotation(p, equity, cash, positions, pending)
         return
@@ -360,7 +370,9 @@ def rotation(p, equity, cash, positions, pending):
             cash += float(pos["qty"]) * price
             del positions[s]
     # 2) acheter les nouvelles, dans la limite de max_positions
-    slots = p["max_positions"] - len(positions) - len(pending)
+    stocks = [s for s, x in positions.items() if x.get("asset_class") != "crypto"]
+    slots = min(p.get("stock_max_positions", 5) - len(stocks) - len(pending),
+                p["max_positions"] - len(positions) - len(pending))
     for negmom, s, price, atr in ranked[: p.get("top", 5)]:
         if slots <= 0:
             break
@@ -383,6 +395,111 @@ def rotation(p, equity, cash, positions, pending):
         log({"type": "entry", "strategy": "rotation", "symbol": s, "qty": qty, "price": price,
              "stop": stop, "mom6m_pct": round(-100 * negmom, 1), "atr": round(atr, 2),
              "risk_usd": round(qty * risk_per_share, 2), "order_id": o.get("id")})
+
+
+# ---------- Crypto (ajoutee le 2026-12-16, accord ecrit de l'utilisateur pour 10 positions) ----------
+def crypto_positions():
+    return {x["symbol"]: x for x in alpaca("GET", "/positions") if x.get("asset_class") == "crypto"}
+
+
+def crypto_stop_order(order_symbol):
+    for o in alpaca("GET", "/orders", params={"status": "open", "symbols": order_symbol}):
+        if o["side"] == "sell" and o["type"] in ("stop_limit", "stop"):
+            return o
+    return None
+
+
+def place_crypto_stop(order_symbol, qty, stop, buf):
+    return alpaca("POST", "/orders", json={
+        "symbol": order_symbol, "qty": str(qty), "side": "sell", "type": "stop_limit",
+        "stop_price": f"{stop:.2f}", "limit_price": f"{stop * (1 - buf):.2f}", "time_in_force": "gtc"})
+
+
+def crypto(p, equity, cash, n_positions):
+    """BTC et ETH : au-dessus de la SMA50 -> achat ; stop 2 ATR puis suiveur 4 ATR ; sortie sous la SMA50.
+
+    Etude : crypto_study.py (2026-12-16), +7,3 / +3,8 / +2,3 %/an sur A/B/C, frais 0,25 % compris.
+    Alpaca n'accepte pas d'ordre OTO en crypto : achat au marche, puis stop_limit GTC separe.
+    """
+    c = p.get("crypto", {})
+    if not c.get("enabled"):
+        return
+    held = crypto_positions()
+    for order_symbol, ysym in c["assets"].items():
+        psym = order_symbol.replace("/", "")
+        try:
+            df = bars(ysym, "2y")
+            price = df.attrs["last_price"] or df.close.iloc[-1]
+            df.loc[df.index[-1], "close"] = price
+            df = indicators(df)
+            sma = df.close.iloc[-c["sma"]:].mean()
+            atr = df.atr.iloc[-1]
+            if psym in held:
+                pos = held[psym]
+                buy = last_buy(order_symbol)
+                since = pd.Timestamp(buy["filled_at"][:10]) if buy else df.index[-1]
+                hi = df.loc[df.index >= since, "close"].max()
+                trail = round(hi - c["trail_atr"] * atr, 2)
+                so = crypto_stop_order(order_symbol)
+                cur = float(so["stop_price"]) if so else 0.0
+                reason = None
+                if price < sma:
+                    reason = f"Crypto : cours {price:.2f} < SMA{c['sma']} {sma:.2f}"
+                elif price <= max(trail, cur):
+                    reason = f"Crypto : cours {price:.2f} <= stop {max(trail, cur):.2f}"
+                if reason:
+                    if so:
+                        alpaca("DELETE", f"/orders/{so['id']}")
+                        time.sleep(1)
+                    alpaca("DELETE", f"/positions/{psym}")
+                    log({"type": "exit", "strategy": "crypto", "symbol": order_symbol, "price": price,
+                         "reason": reason, "entry": float(pos["avg_entry_price"]), "qty": pos["qty"],
+                         "pl": float(pos["unrealized_pl"]), "pl_pct": float(pos["unrealized_plpc"])})
+                    n_positions -= 1
+                elif not so:  # securite : toute position doit avoir un stop
+                    place_crypto_stop(order_symbol, pos["qty_available"] or pos["qty"], max(trail, cur), c["limit_buffer"])
+                    log({"type": "stop_restored", "symbol": order_symbol, "stop": max(trail, cur)})
+                elif trail > cur:
+                    alpaca("PATCH", f"/orders/{so['id']}", json={
+                        "stop_price": f"{trail:.2f}", "limit_price": f"{trail * (1 - c['limit_buffer']):.2f}"})
+                    log({"type": "trail", "symbol": order_symbol, "old_stop": cur, "new_stop": trail,
+                         "high": round(hi, 2)})
+                continue
+            if price <= sma:
+                print(f"Crypto {order_symbol} : {price:.2f} sous la SMA{c['sma']} {sma:.2f}, pas d'achat")
+                continue
+            if n_positions >= p["max_positions"]:
+                print("Crypto : nombre max de positions atteint")
+                continue
+            stop = price - c["atr_stop"] * atr
+            qty = round(min(equity * p["risk_pct"] / (price - stop),
+                            equity * p["max_pos_pct"] / price, cash * 0.95 / price), 6)
+            if qty * price < 10:
+                continue
+            o = alpaca("POST", "/orders", json={"symbol": order_symbol, "qty": str(qty), "side": "buy",
+                                                "type": "market", "time_in_force": "gtc",
+                                                "client_order_id": f"cry-{psym}-{int(time.time())}"})
+            for _ in range(20):  # attendre l'execution avant de poser le stop
+                time.sleep(1)
+                o = alpaca("GET", f"/orders/{o['id']}")
+                if o["status"] == "filled":
+                    break
+            if o["status"] != "filled":
+                log({"type": "error", "symbol": order_symbol, "where": "crypto_buy",
+                     "msg": f"achat non execute ({o['status']}), stop a poser au prochain passage"})
+                continue
+            time.sleep(1)
+            held_qty = crypto_positions().get(psym, {}).get("qty_available") or o["filled_qty"]
+            place_crypto_stop(order_symbol, held_qty, stop, c["limit_buffer"])
+            cash -= float(o["filled_qty"]) * float(o["filled_avg_price"])
+            n_positions += 1
+            log({"type": "entry", "strategy": "crypto", "symbol": order_symbol, "qty": held_qty,
+                 "price": float(o["filled_avg_price"]), "stop": round(stop, 2), "sma": round(sma, 2),
+                 "atr": round(atr, 2), "risk_usd": round(float(held_qty) * (price - stop), 2),
+                 "order_id": o["id"]})
+        except Exception as e:
+            print("erreur crypto", order_symbol, e)
+            log({"type": "error", "symbol": order_symbol, "where": "crypto", "msg": str(e)[:300]})
 
 
 # ---------- Bilan ----------

@@ -16,6 +16,7 @@ validation, dans le respect des garde-fous ci-dessous. Il rend compte chaque jou
 - `portfolio.py` : simulation au niveau du portefeuille (5 positions, classement, taille,
   frais) — c'est le test de référence pour juger une stratégie
 - `rotation_study.py` : étude du 2026-12-10, rotation mensuelle contre tendance (actions et ETF)
+- `crypto_study.py` : étude crypto BTC/ETH au niveau du compte (frais 0,25 %, stops le week-end)
 - `robust.py` : ancien test de la stratégie RSI(2), gardé pour mémoire
 - `journal.jsonl` : une ligne JSON par entrée, sortie, stop remonté, erreur
 - `LESSONS.md` : bilans, erreurs constatées, décisions et leurs chiffres
@@ -50,9 +51,15 @@ validation, dans le respect des garde-fous ci-dessous. Il rend compte chaque jou
 6. Commit et push sur `main` (message : `run AAAA-MM-JJ : <résumé>`).
 
 ## Garde-fous (ne jamais assouplir sans accord écrit de l'utilisateur)
-- `risk_pct` <= 0.005 (0,5 % du capital risqué par trade), `max_positions` <= 5,
-  `max_pos_pct` <= 0.15, un stop de protection sur chaque position, en permanence.
-- Pas d'options, pas de marge volontaire. Vente à découvert et crypto seulement après une
-  étude positive sur les trois périodes, avec les mêmes limites de risque.
+- `risk_pct` <= 0.005 (0,5 % du capital risqué par trade), `max_pos_pct` <= 0.15, un stop de
+  protection sur chaque position, en permanence (pour la crypto : ordre `stop_limit` GTC séparé).
+- `max_positions` <= 10 au total (accord écrit de l'utilisateur le 2026-12-16 : « Passe a 10
+  position »). Répartition actuelle : `stock_max_positions` 5 actions (comme testé), 2 cryptos
+  (BTC/USD, ETH/USD), 3 places de réserve. Utiliser la réserve (plus d'actions ou d'autres
+  cryptos) seulement après une étude `portfolio.py` / `crypto_study.py` positive sur A, B et C.
+- Crypto autorisée depuis le 2026-12-16 (étude `crypto_study.py`, positive sur les trois périodes).
+  Seulement BTC et ETH tant qu'une étude ne justifie pas d'autres pièces (fort biais du survivant).
+- Pas d'options, pas de marge volontaire. Vente à découvert seulement après une étude positive
+  sur les trois périodes, avec les mêmes limites de risque.
 - Si le capital passe sous 90 000 $, aucune nouvelle entrée (appliqué par le code) et
   alerte en tête du rapport.

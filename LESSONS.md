@@ -87,3 +87,13 @@
 - Référence 15 % du capital en BTC+ETH conservés : +43 / +9 / −4,5 %/an, avec des baisses bien plus fortes.
 - Non branchée sur le compte : il faut 2 positions de plus que la limite actuelle de 5, ce qui
   demande l'accord écrit de l'utilisateur. Variantes testées au total : 87 + 18 = 105.
+
+## 2026-12-16 (suite) — crypto branchée, 10 positions
+- Accord écrit de l'utilisateur : 10 positions au total. Répartition : 5 actions (rotation, comme
+  testée), 2 cryptos (BTC, ETH, moyenne 50 j + suiveur 4 ATR), 3 en réserve. Risque max total si
+  tous les stops sautent ensemble : 2,5 % du capital (contre 1,25 %).
+- Alpaca n'accepte pas d'OTO en crypto : achat au marché puis `stop_limit` GTC (limite 3 % sous
+  le stop). Les frais sont prélevés en crypto : le stop porte sur `qty_available`, pas sur la
+  quantité commandée. Chaîne testée avec 20 $ de BTC (achat, stop, remontée, vente) : OK.
+- Aujourd'hui : BTC 43 550 $ (SMA50 62 183 $) et ETH 1 346 $ (SMA50 1 798 $), aucun achat.
+- Limite connue : le bot ne passe que les jours de bourse ; le week-end, seul le stop protège.
