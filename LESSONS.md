@@ -75,3 +75,15 @@
   Mensuelle +1,3 / +2,4 / +0,1 ; tendance +0,4 / +0,3 / −0,4.
 - Biais des gagnants ≈ 3 points par an sur A. Classement des stratégies inchangé : décisions maintenues.
 - Espérance prudente : ≈ +1,5 à +3 %/an (SPY ≈ +12 %), surtout faute d'exposition (≈ 40 % investi).
+
+## 2026-12-16 — étude crypto (BTC, ETH), demandée par l'utilisateur
+- Piège trouvé : `range=max` chez Yahoo renvoie des barres MENSUELLES. `crypto_study.py` charge
+  les cours quotidiens avec des dates explicites et vérifie l'écart entre deux barres.
+- Simulation fidèle : passage du bot du lundi au vendredi à la clôture, stops chez Alpaca actifs
+  tous les jours, frais crypto 0,25 % par ordre, 0,25 % de risque et 15 % max par position.
+- 18 variantes (cassure 20/50/100 ou moyenne 50/100/200 × suiveur 2,5/3/4 ATR). Choisie sur A+B :
+  **moyenne 50 jours, suiveur 4 ATR** : +7,3 / +3,8 / **+2,3 %/an** sur A/B/C, pire baisse −5,2 %.
+  13 variantes sur 18 sont positives sur C.
+- Référence 15 % du capital en BTC+ETH conservés : +43 / +9 / −4,5 %/an, avec des baisses bien plus fortes.
+- Non branchée sur le compte : il faut 2 positions de plus que la limite actuelle de 5, ce qui
+  demande l'accord écrit de l'utilisateur. Variantes testées au total : 87 + 18 = 105.
