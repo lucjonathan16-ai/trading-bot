@@ -7,6 +7,11 @@ Variantes testées au total à ce jour : 87 (12 le 2026-12-07, 21 le 2026-12-08,
 en `entry="close"` depuis le 2026-12-09 (achat vers la clôture, comme le bot).**
 
 ## À étudier
+00. **Protection crypto entre deux passages** (audit du 2026-12-16) : le `stop_limit` (limite 3 % sous
+   le stop) peut être sauté en krach éclair, et le bot ne passe pas le week-end. Pistes : (a) mesurer
+   sur données horaires BTC/ETH combien de fois un tampon de 3 % aurait été traversé sans exécution ;
+   (b) un passage léger le samedi et le dimanche, limité aux stops crypto (nouvelle tâche planifiée :
+   à proposer à l'utilisateur, pas à créer seul).
 0. **Rotation : suivre en réel** chaque rééquilibrage (titres, coûts, glissement de prix contre le test).
    Étudier ensuite : rotation sur actions + ETF ensemble ; fréquence (mensuelle vs bimensuelle) choisie
    sur A+B seulement ; place occupée par XLY jusqu'à sa sortie.
@@ -29,6 +34,8 @@ en `entry="close"` depuis le 2026-12-09 (achat vers la clôture, comme le bot).*
 7. **Crypto** (BTC, ETH chez Alpaca) : tendance sur données quotidiennes, mêmes limites.
 
 ## Étudiées
+- 2026-12-16 — **Vérification de l'étude crypto** de l'autre session : chiffres reproduits, réglage
+  moyenne 50 / suiveur 4 sur un plateau stable. Gardé.
 - 2026-12-15 — **Univers figé de 2016** (59 titres) : rotation hebdo +1,8 / +2,8 / +1,5 %/an contre
   +4,8 / +3,4 / +1,2 sur l'univers actuel ; classement des stratégies inchangé. Aucun changement.
 - 2026-12-14 — **Rotation hebdo vs mensuelle, avec/sans tampon** (20 variantes, moyenne sur tous les

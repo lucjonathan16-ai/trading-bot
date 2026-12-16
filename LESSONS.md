@@ -97,3 +97,11 @@
   quantité commandée. Chaîne testée avec 20 $ de BTC (achat, stop, remontée, vente) : OK.
 - Aujourd'hui : BTC 43 550 $ (SMA50 62 183 $) et ETH 1 346 $ (SMA50 1 798 $), aucun achat.
 - Limite connue : le bot ne passe que les jours de bourse ; le week-end, seul le stop protège.
+
+## 2026-12-16 (passage) — audit du branchement crypto
+- Étude crypto relancée : mêmes chiffres. Réglage choisi (moyenne 50 / suiveur 4) = plateau, pas un pic :
+  moyenne 50 positive sur C avec les 3 suiveurs testés ; 13/18 variantes positives sur C.
+- Code conforme : 5 actions max, stop `stop_limit` posé et reposé, risque 0,25 %, plancher appliqué.
+- Écart : un `stop_limit` peut être sauté en cas de chute brutale ; sans passage le week-end, la
+  position crypto peut rester sans sortie jusqu'à 3 jours. Ampleur limitée (position ≈ 3 % du capital).
+- Leçon : relire un changement fait par une autre session comme un changement extérieur.
