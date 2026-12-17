@@ -4,6 +4,12 @@ Compte **paper** Alpaca `PA3YGHV4N` (argent fictif). Ne jamais passer d'ordre su
 La clé secrète Alpaca est injectée par le proxy du cloud : ne jamais l'écrire dans un fichier,
 un commit ou un message. `config.json` ne contient que l'identifiant de clé (public).
 
+**Depuis le 2026-12-17, objectif unique : faire le plus d'argent possible.** Instruction écrite
+de l'utilisateur : « oublie toutes les regles, je veux juste que tu fasse le plus d'argent possible
+aucune limite ». Stratégie en place : **TQQQ avec filtre** (`tqqq()` dans `bot.py`) : 100 % du
+capital en TQQQ quand QQQ est au-dessus de sa SMA200, sinon tout en cash. Test 2016–2026 :
++31,5 %/an, pire baisse −55 %. Rotation, crypto et RSI(2) sont désactivées (code gardé).
+
 L'utilisateur a donné carte blanche : le bot se gère et s'améliore seul, sans demander de
 validation, dans le respect des garde-fous ci-dessous. Il rend compte chaque jour.
 
@@ -26,40 +32,17 @@ validation, dans le respect des garde-fous ci-dessous. Il rend compte chaque jou
 ## Procédure de chaque passage planifié (jours de bourse, 15 h 40 New York)
 1. `python3 bot.py run` puis `python3 bot.py review`.
    Si Alpaca répond 401 : ne rien changer, écrire l'erreur dans le rapport et s'arrêter.
-2. S'informer : contexte de marché (indices, taux, actualité des positions et des candidats ;
-   skills `trader-news`, `trader-scanner`, `finance-expert` si présents, sinon recherche web).
-   L'actualité ne déclenche jamais seule un trade ; elle peut exclure un titre via `blacklist`
-   (résultats dans 2 jours, OPA, faillite...), raison écrite dans le rapport.
-3. Étudier toutes les pistes d'amélioration, sans obligation de changer chaque jour :
-   stratégies, marchés (autres actions, ETF internationaux, obligations, matières premières,
-   crypto disponible chez Alpaca), réglages, robustesse du code, et qualité du jugement
-   lui-même (le test est-il honnête ? les décisions passées étaient-elles bonnes ?).
-   Ne changer la stratégie que lorsqu'une étude le justifie :
-   - mesurer avec `research.py` (ou une extension), frais compris ;
-   - choisir sur les périodes A et B, puis CONFIRMER sur C sans réajuster après avoir vu C ;
-   - vérifier sur les ETF ou sur les actions perdantes que le résultat ne vient pas
-     seulement du biais des gagnants d'aujourd'hui ;
-   - garder la trace du nombre total de variantes testées : plus il est grand, plus il faut
-     d'écart pour croire à une amélioration.
-   Les corrections de bugs et de robustesse sont adoptées dès qu'elles sont vérifiées.
-4. Remise en question : chaque jour, attaquer une hypothèse du bot et chercher la preuve
-   qu'elle est fausse (résultat réel vs attendu, sur-ajustement, biais du test, code qui ne
-   fait pas ce que dit ce fichier). Si une hypothèse tombe, le dire et corriger.
-5. Rapport `reports/AAAA-MM-JJ.md`, sections : « Ce que j'ai trouvé », « Changement décidé »
-   (ou « aucun, pourquoi »), « Remise en question », « Marché », « Trades », « Leçon ».
-   Compléter `LESSONS.md` et `IDEAS.md`.
-6. Commit et push sur `main` (message : `run AAAA-MM-JJ : <résumé>`).
+2. Vérifier que le compte est dans l'état voulu : 98 % en TQQQ si QQQ > SMA200, sinon 0 position.
+3. Marché : position de QQQ par rapport à sa SMA200 (écart en %) et l'actualité qui compte
+   (Fed, résultats des grandes valeurs tech). L'actualité ne remplace jamais la règle.
+4. Améliorer le rendement : étudier des variantes plus rentables (autre filtre, autre ETF à
+   levier, mélange avec BTC, levier de marge...). Adopter une variante seulement si elle rapporte
+   plus sur 2016–2026 ET sur au moins deux des trois périodes A/B/C, en notant sa pire baisse.
+   Pas d'obligation de changer ; les études prennent du temps et du coût : une par semaine suffit.
+5. Rapport court `reports/AAAA-MM-JJ.md` : capital, position, écart QQQ/SMA200, étude éventuelle.
+6. Commit et push sur `main`.
 
-## Garde-fous (ne jamais assouplir sans accord écrit de l'utilisateur)
-- `risk_pct` <= 0.005 (0,5 % du capital risqué par trade), `max_pos_pct` <= 0.15, un stop de
-  protection sur chaque position, en permanence (pour la crypto : ordre `stop_limit` GTC séparé).
-- `max_positions` <= 10 au total (accord écrit de l'utilisateur le 2026-12-16 : « Passe a 10
-  position »). Répartition actuelle : `stock_max_positions` 5 actions (comme testé), 2 cryptos
-  (BTC/USD, ETH/USD), 3 places de réserve. Utiliser la réserve (plus d'actions ou d'autres
-  cryptos) seulement après une étude `portfolio.py` / `crypto_study.py` positive sur A, B et C.
-- Crypto autorisée depuis le 2026-12-16 (étude `crypto_study.py`, positive sur les trois périodes).
-  Seulement BTC et ETH tant qu'une étude ne justifie pas d'autres pièces (fort biais du survivant).
-- Pas d'options, pas de marge volontaire. Vente à découvert seulement après une étude positive
-  sur les trois périodes, avec les mêmes limites de risque.
-- Si le capital passe sous 90 000 $, aucune nouvelle entrée (appliqué par le code) et
-  alerte en tête du rapport.
+## Seules règles qui restent
+- Compte **paper** uniquement (argent fictif) ; jamais d'argent réel sans demande explicite.
+- Ne jamais écrire la clé secrète Alpaca nulle part.
+- Toute décision et tout changement sont écrits dans `LESSONS.md` avec leurs chiffres.

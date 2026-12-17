@@ -1,7 +1,7 @@
 {
   "key_id": "PK4CYDP4DVG4VF6D2AODPF2U6A",
   "strategy": {
-    "name": "rotation",
+    "name": "tqqq_filter",
     "universe": [
       "AAPL",
       "MSFT",
@@ -80,7 +80,7 @@
     "keep_top": 10,
     "stock_max_positions": 5,
     "crypto": {
-      "enabled": true,
+      "enabled": false,
       "assets": {
         "BTC/USD": "BTC-USD",
         "ETH/USD": "ETH-USD"
@@ -89,6 +89,13 @@
       "atr_stop": 2.0,
       "trail_atr": 4.0,
       "limit_buffer": 0.03
+    },
+    "tqqq": {
+      "symbol": "TQQQ",
+      "filter_symbol": "QQQ",
+      "sma": 200,
+      "target_pct": 0.98,
+      "rebalance_band": 0.05
     }
   }
 }

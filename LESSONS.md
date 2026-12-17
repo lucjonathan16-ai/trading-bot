@@ -105,3 +105,14 @@
 - Écart : un `stop_limit` peut être sauté en cas de chute brutale ; sans passage le week-end, la
   position crypto peut rester sans sortie jusqu'à 3 jours. Ampleur limitée (position ≈ 3 % du capital).
 - Leçon : relire un changement fait par une autre session comme un changement extérieur.
+
+## 2026-12-17 — changement d'objectif : le plus d'argent possible
+- Instruction de l'utilisateur : « oublie toutes les regles, je veux juste que tu fasse le plus
+  d'argent possible aucune limite ». Limites de risque supprimées, compte toujours paper.
+- Comparaison 2016–2026 (rendement/an, pire baisse) : SPY +12,0 % (−34 %), QQQ +17,5 % (−36 %),
+  UPRO +24,0 % (−77 %), TQQQ gardé +31,7 % (−82 %), **TQQQ si QQQ > SMA200 +31,5 % (−55 %)**,
+  BTC +52,9 % (−83 %, mais −31 %/an sur 2025–2026). Choix : TQQQ avec filtre (même rendement que
+  TQQQ gardé, pire baisse bien moindre). Biais : le Nasdaq a été le meilleur marché de la décennie.
+- Mise en place : XLY vendue (−283,02 $). QQQ 653,41 sous sa SMA200 686,73 : compte 100 % cash.
+- Bug corrigé : vendre une position à stop OTO demande d'annuler l'ordre enfant (nested=true) et
+  d'attendre la fin du "pending_cancel".

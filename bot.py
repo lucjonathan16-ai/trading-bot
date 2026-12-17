@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Bot de paper trading Alpaca.
 
+STRATEGIE EN PLACE depuis le 2026-12-17 (demande de l'utilisateur : « fais le plus d'argent
+possible, aucune limite ») : TQQQ avec filtre, fonction tqqq(). 100 % du capital en TQQQ quand
+QQQ est au-dessus de sa SMA200, sinon tout en cash. Les strategies ci-dessous sont desactivees.
+
 Strategie en place : ROTATION (fonction rotation()), adoptee le 2026-12-10, hebdomadaire
 avec tampon depuis le 2026-12-14.
   - Dernier jour de bourse de la semaine : classement des actions de l'univers au-dessus de leur
@@ -220,6 +224,9 @@ def run(p):
     clock = alpaca("GET", "/clock")
     if not clock["is_open"]:
         print("Marche ferme, prochaine ouverture:", clock["next_open"])
+        return
+    if p.get("name") == "tqqq_filter":
+        tqqq(p)
         return
     acct = alpaca("GET", "/account")
     equity = float(acct["equity"])
@@ -500,6 +507,68 @@ def crypto(p, equity, cash, n_positions):
         except Exception as e:
             print("erreur crypto", order_symbol, e)
             log({"type": "error", "symbol": order_symbol, "where": "crypto", "msg": str(e)[:300]})
+
+
+# ---------- TQQQ avec filtre (strategie unique depuis le 2026-12-17, demande de l'utilisateur) ----------
+def tqqq(p):
+    """100 % du capital en TQQQ quand QQQ cloture au-dessus de sa SMA200, sinon tout en cash.
+
+    Test (2016-2026, frais 0,1 % par bascule) : +31,5 %/an, pire baisse -55 %
+    (A +41,6 / B +34,5 / C +4,2 %/an). Pas de stop : le filtre est la seule sortie.
+    """
+    t = p["tqqq"]
+    acct = alpaca("GET", "/account")
+    equity = float(acct["equity"])
+    positions = {x["symbol"]: x for x in alpaca("GET", "/positions")}
+    # 1) tout ce qui n'est pas TQQQ est vendu (anciennes strategies)
+    for s, pos in positions.items():
+        if s == t["symbol"]:
+            continue
+        # les stops OTO sont des ordres enfants : il faut nested=true pour les voir et les annuler
+        for o in alpaca("GET", "/orders", params={"status": "open", "nested": "true", "limit": 500}):
+            for x in [o] + (o.get("legs") or []):
+                if x["symbol"] == s and x["status"] in ("new", "accepted", "held", "pending_new",
+                                                         "partially_filled"):
+                    try:
+                        alpaca("DELETE", f"/orders/{x['id']}")
+                    except RuntimeError as e:
+                        print("annulation", s, e)
+        for _ in range(30):  # une annulation peut rester "pending_cancel" quelques secondes
+            time.sleep(2)
+            if not alpaca("GET", "/orders", params={"status": "open", "symbols": s}):
+                break
+        alpaca("DELETE", f"/positions/{s}")
+        log({"type": "exit", "strategy": "tqqq", "symbol": s, "reason": "nouvelle strategie TQQQ",
+             "qty": pos["qty"], "pl": float(pos["unrealized_pl"]), "pl_pct": float(pos["unrealized_plpc"])})
+    # 2) filtre de tendance sur QQQ
+    q = bars(t["filter_symbol"], "2y")
+    qpx = q.attrs["last_price"] or q.close.iloc[-1]
+    q.loc[q.index[-1], "close"] = qpx
+    sma = q.close.iloc[-t["sma"]:].mean()
+    invested = qpx > sma
+    held = positions.get(t["symbol"])
+    value = float(held["market_value"]) if held else 0.0
+    print(f"{t['filter_symbol']} {qpx:.2f} / SMA{t['sma']} {sma:.2f} -> {'investi' if invested else 'cash'} ; "
+          f"{t['symbol']} detenu {value:.0f} $")
+    if not invested:
+        if held:
+            alpaca("DELETE", f"/positions/{t['symbol']}")
+            log({"type": "exit", "strategy": "tqqq", "symbol": t["symbol"],
+                 "reason": f"{t['filter_symbol']} {qpx:.2f} < SMA{t['sma']} {sma:.2f}",
+                 "qty": held["qty"], "pl": float(held["unrealized_pl"])})
+        return
+    time.sleep(2)
+    acct = alpaca("GET", "/account")
+    equity, cash = float(acct["equity"]), float(acct["cash"])
+    target = equity * t["target_pct"]
+    missing = target - value
+    if missing > equity * t["rebalance_band"] and cash > 10:
+        notional = round(min(missing, cash * 0.99), 2)
+        o = alpaca("POST", "/orders", json={"symbol": t["symbol"], "notional": str(notional), "side": "buy",
+                                            "type": "market", "time_in_force": "day",
+                                            "client_order_id": f"tqqq-{int(time.time())}"})
+        log({"type": "entry", "strategy": "tqqq", "symbol": t["symbol"], "notional": notional,
+             "reason": f"{t['filter_symbol']} {qpx:.2f} > SMA{t['sma']} {sma:.2f}", "order_id": o.get("id")})
 
 
 # ---------- Bilan ----------
