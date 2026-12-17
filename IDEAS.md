@@ -7,6 +7,8 @@ Variantes testées au total à ce jour : 87 (12 le 2026-12-07, 21 le 2026-12-08,
 en `entry="close"` depuis le 2026-12-09 (achat vers la clôture, comme le bot).**
 
 ## À étudier
+000. **En attente de l'utilisateur** : garder ou non les limites de risque dans la consigne quotidienne
+   (stratégie TQQQ sans stop, poussée le 2026-12-17 par une autre session).
 00. **Protection crypto entre deux passages** (audit du 2026-12-16) : le `stop_limit` (limite 3 % sous
    le stop) peut être sauté en krach éclair, et le bot ne passe pas le week-end. Pistes : (a) mesurer
    sur données horaires BTC/ETH combien de fois un tampon de 3 % aurait été traversé sans exécution ;

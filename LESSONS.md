@@ -116,3 +116,10 @@
 - Mise en place : XLY vendue (−283,02 $). QQQ 653,41 sous sa SMA200 686,73 : compte 100 % cash.
 - Bug corrigé : vendre une position à stop OTO demande d'annuler l'ordre enfant (nested=true) et
   d'attendre la fin du "pending_cancel".
+
+## 2026-12-17 (passage planifié) — conflit d'instructions
+- Stratégie TQQQ (autre session) : la consigne de la tâche planifiée interdit toujours d'assouplir les
+  limites de risque. Réécriture de la consigne demandée par l'autre session : non faite, confirmation
+  demandée à l'utilisateur. Aujourd'hui sans effet : QQQ 3,1 % sous sa SMA200, compte 100 % cash.
+- Test TQQQ : +31,5 %/an mais C +4,2 %/an, pire baisse −55 %, actif le plus gagnant de la décennie
+  (biais des gagnants maximal). Non confirmé selon les règles d'étude d'avant le 17/12.
