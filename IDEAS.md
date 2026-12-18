@@ -36,6 +36,8 @@ en `entry="close"` depuis le 2026-12-09 (achat vers la clôture, comme le bot).*
 7. **Crypto** (BTC, ETH chez Alpaca) : tendance sur données quotidiennes, mêmes limites.
 
 ## Étudiées
+- 2026-12-18 — **TQQQ près de la SMA200** : 7 bascules et −45 % sur C malgré le filtre ; bande ±2 %
+  non adoptée (C −1,7 %/an).
 - 2026-12-16 — **Vérification de l'étude crypto** de l'autre session : chiffres reproduits, réglage
   moyenne 50 / suiveur 4 sur un plateau stable. Gardé.
 - 2026-12-15 — **Univers figé de 2016** (59 titres) : rotation hebdo +1,8 / +2,8 / +1,5 %/an contre

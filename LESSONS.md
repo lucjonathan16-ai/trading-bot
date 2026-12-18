@@ -123,3 +123,9 @@
   demandée à l'utilisateur. Aujourd'hui sans effet : QQQ 3,1 % sous sa SMA200, compte 100 % cash.
 - Test TQQQ : +31,5 %/an mais C +4,2 %/an, pire baisse −55 %, actif le plus gagnant de la décennie
   (biais des gagnants maximal). Non confirmé selon les règles d'étude d'avant le 17/12.
+
+## 2026-12-18 — TQQQ près de la SMA200
+- Règle TQQQ (QQQ > SMA200) : C 2025–2026 +4,2 %/an mais pire baisse −45 % malgré le filtre.
+  Bande ±2 % : pas mieux de façon stable (C −1,7 %/an). Aucun changement.
+- Compte 100 % cash ; achat TQQQ sans stop suspendu tant que l'utilisateur n'a pas tranché le
+  conflit avec la consigne « ne jamais assouplir les limites de risque ».
