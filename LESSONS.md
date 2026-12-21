@@ -129,3 +129,8 @@
   Bande ±2 % : pas mieux de façon stable (C −1,7 %/an). Aucun changement.
 - Compte 100 % cash ; achat TQQQ sans stop suspendu tant que l'utilisateur n'a pas tranché le
   conflit avec la consigne « ne jamais assouplir les limites de risque ».
+
+## 2026-12-21 — coût de l'attente en cash
+- Toujours en attente de l'utilisateur (TQQQ sans stop vs limites de risque). Compte 100 % cash.
+- La rotation aurait acheté le 18/12 (TMO, AMGN, MA, V) : +0,62 % en moyenne depuis, ≈ +0,2 % du
+  capital non gagné. Faible pour l'instant, mais le coût de l'attente s'accumule.
