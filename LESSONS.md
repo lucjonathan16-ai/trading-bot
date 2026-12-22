@@ -134,3 +134,7 @@
 - Toujours en attente de l'utilisateur (TQQQ sans stop vs limites de risque). Compte 100 % cash.
 - La rotation aurait acheté le 18/12 (TMO, AMGN, MA, V) : +0,62 % en moyenne depuis, ≈ +0,2 % du
   capital non gagné. Faible pour l'instant, mais le coût de l'attente s'accumule.
+
+## 2026-12-22 — attente, suite
+- Toujours en cash, sans réponse de l'utilisateur. Rotation hypothétique depuis le 18/12 : +0,90 %
+  (≈ +0,3 % du capital) ; SPY +0,06 %, QQQ −1,49 % (TQQQ aurait aussi été en cash).
