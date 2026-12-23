@@ -7,6 +7,8 @@ Variantes testées au total à ce jour : 87 (12 le 2026-12-07, 21 le 2026-12-08,
 en `entry="close"` depuis le 2026-12-09 (achat vers la clôture, comme le bot).**
 
 ## À étudier
+- **Séances courtes** : le passage de 15 h 40 manque les séances fermant à 13 h ; si une stratégie
+  devient sensible au jour près, avancer le passage ces jours-là (nouvelle tâche : à proposer).
 000. **En attente de l'utilisateur** : garder ou non les limites de risque dans la consigne quotidienne
    (stratégie TQQQ sans stop, poussée le 2026-12-17 par une autre session).
 00. **Protection crypto entre deux passages** (audit du 2026-12-16) : le `stop_limit` (limite 3 % sous

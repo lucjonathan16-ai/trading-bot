@@ -138,3 +138,8 @@
 ## 2026-12-22 — attente, suite
 - Toujours en cash, sans réponse de l'utilisateur. Rotation hypothétique depuis le 18/12 : +0,90 %
   (≈ +0,3 % du capital) ; SPY +0,06 %, QQQ −1,49 % (TQQQ aurait aussi été en cash).
+
+## 2026-12-23 — séances courtes
+- Le passage de 15 h 40 tombe après la clôture de 13 h des séances courtes (24/12, lendemain de
+  Thanksgiving, 3 juillet) : `run()` s'arrête alors (aucun ordre hors séance), le signal attend le
+  jour de bourse suivant. Toujours en cash, toujours sans réponse de l'utilisateur.
