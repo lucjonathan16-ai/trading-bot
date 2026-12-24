@@ -143,3 +143,7 @@
 - Le passage de 15 h 40 tombe après la clôture de 13 h des séances courtes (24/12, lendemain de
   Thanksgiving, 3 juillet) : `run()` s'arrête alors (aucun ordre hors séance), le signal attend le
   jour de bourse suivant. Toujours en cash, toujours sans réponse de l'utilisateur.
+
+## 2026-12-24 — séance courte confirmée
+- Passage de 15 h 40 après la clôture de 13 h : `run()` s'est arrêté, aucun ordre. QQQ 1,1 % sous sa
+  SMA200 : risque de bascule en TQQQ sans stop le 28/12 ; je lirai QQQ avant de lancer le bot.
