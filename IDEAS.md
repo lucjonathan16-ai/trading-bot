@@ -7,6 +7,8 @@ Variantes testées au total à ce jour : 87 (12 le 2026-12-07, 21 le 2026-12-08,
 en `entry="close"` depuis le 2026-12-09 (achat vers la clôture, comme le bot).**
 
 ## À étudier
+- **TQQQ filtré à 15 % du capital, avec stop** : à tester avec un stop (2 ou 3 ATR, puis suiveur)
+  sur A/B/C ; option intermédiaire proposée à l'utilisateur le 2026-12-25.
 - **Séances courtes** : le passage de 15 h 40 manque les séances fermant à 13 h ; si une stratégie
   devient sensible au jour près, avancer le passage ces jours-là (nouvelle tâche : à proposer).
 000. **En attente de l'utilisateur** : garder ou non les limites de risque dans la consigne quotidienne
@@ -38,6 +40,7 @@ en `entry="close"` depuis le 2026-12-09 (achat vers la clôture, comme le bot).*
 7. **Crypto** (BTC, ETH chez Alpaca) : tendance sur données quotidiennes, mêmes limites.
 
 ## Étudiées
+- 2026-12-25 — **TQQQ filtré à 15 % du capital** (sans stop) : +8,1 / +6,1 / +2,3 %/an, pire baisse −10 %.
 - 2026-12-18 — **TQQQ près de la SMA200** : 7 bascules et −45 % sur C malgré le filtre ; bande ±2 %
   non adoptée (C −1,7 %/an).
 - 2026-12-16 — **Vérification de l'étude crypto** de l'autre session : chiffres reproduits, réglage

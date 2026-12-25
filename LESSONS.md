@@ -147,3 +147,8 @@
 ## 2026-12-24 — séance courte confirmée
 - Passage de 15 h 40 après la clôture de 13 h : `run()` s'est arrêté, aucun ordre. QQQ 1,1 % sous sa
   SMA200 : risque de bascule en TQQQ sans stop le 28/12 ; je lirai QQQ avant de lancer le bot.
+
+## 2026-12-25 — option intermédiaire
+- TQQQ avec filtre à 15 % du capital (plafond `max_pos_pct`) : +8,1 / +6,1 / +2,3 %/an (A/B/C), +5,9 %/an
+  sur 2016–2026, pire baisse −10 % (contre −55 % à 100 %). Meilleure que la rotation sur l'univers figé.
+- Non adoptée : sans stop, et à proposer à l'utilisateur. Variantes testées : 89.
